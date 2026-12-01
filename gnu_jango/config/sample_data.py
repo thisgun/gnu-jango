@@ -15,6 +15,7 @@ from gnu_jango.config import config as site_config
 from gnu_jango.config.models import Config
 from gnu_jango.core.models import ContentPage, FAQItem, FAQMaster, Poll, PollChoice, Site_menu
 from gnu_jango.shop.models import ShopBanner, ShopCategory, ShopProduct
+from gnu_jango.shop.category_tree import next_child_category_id
 from gnu_jango.notifications.context import suppress_notification_events
 
 
@@ -130,8 +131,19 @@ PRODUCTS = (
     ("데일리 글라스 머그", 16000, "가볍고 투명한 유리로 만든 데일리 머그입니다."),
     ("스테인리스 드립 포트", 54000, "물을 천천히 따르기 좋은 작은 드립 포트입니다."),
 )
-SHOP_SAMPLE_CATEGORY_NAMES = ("문구", "데스크", "리빙", "티 & 커피", "주방")
-SHOP_SAMPLE_PRODUCT_CATEGORY_SLOTS = (2, 3, 4, 3, 5, 6)
+SHOP_SAMPLE_CATEGORY_NAMES = (
+    "데스크",
+    "주방",
+    "문구",
+    "리빙",
+    "티 & 커피",
+    "침구 & 홈텍스타일",
+    "가방 & 잡화",
+    "기프트 & 패키지",
+    "뷰티 & 케어",
+    "반려 생활",
+)
+SHOP_SAMPLE_PRODUCT_CATEGORY_SLOTS = (4, 2, 2, 2, 6, 6)
 SHOP_SAMPLE_BANNER_SPECS = (
     (SAMPLE_BANNER, "DESK NOTES|기록이 시작되는 책상", 3),
     ("product-02.webp", "DESK OBJECTS|책상 위를 더 가볍게", 3),
@@ -431,7 +443,26 @@ def _ensure_shop_samples(manifest):
     category_by_id = {category.pk: category for category in tracked_categories}
     root_category_ids = {category.pk for category in tracked_categories if not category.ca_parent}
     raw_category_slots = manifest.get("shop_category_slots")
-    if isinstance(raw_category_slots, dict) and raw_category_slots:
+    nested_category_layout = not root_category_ids or (
+        len(root_category_ids) == 1
+        and category_by_id[next(iter(root_category_ids))].ca_name == "데모 스토어"
+    )
+    demo_root_id = next(iter(root_category_ids)) if len(root_category_ids) == 1 else None
+    if nested_category_layout:
+        category_slots = {}
+        if isinstance(raw_category_slots, dict):
+            for slot, category_id in raw_category_slots.items():
+                slot = str(slot)
+                category = category_by_id.get(category_id)
+                is_root_slot = slot == "1" and category_id == demo_root_id
+                is_child_slot = (
+                    slot in {str(index) for index in range(2, len(SHOP_SAMPLE_CATEGORY_NAMES) + 2)}
+                    and category is not None
+                    and category.ca_parent == demo_root_id
+                )
+                if is_root_slot or is_child_slot:
+                    category_slots[slot] = category_id
+    elif isinstance(raw_category_slots, dict) and raw_category_slots:
         category_slots = {
             str(slot): category_id
             for slot, category_id in raw_category_slots.items()
@@ -450,16 +481,33 @@ def _ensure_shop_samples(manifest):
     manifest["categories"] = list(category_by_id)
     for slot, name in enumerate(("데모 스토어", *SHOP_SAMPLE_CATEGORY_NAMES), start=1):
         category = category_by_id.get(category_slots.get(str(slot)))
-        if category is None:
+        if nested_category_layout:
+            if slot == 1:
+                if category is None and demo_root_id:
+                    category = category_by_id.get(demo_root_id)
+                if category is None:
+                    category = ShopCategory.objects.create(
+                        ca_id=_free_root_category_id(), ca_name=name, ca_order=slot, ca_use=True,
+                    )
+                    demo_root_id = category.pk
+            elif category is None or category.ca_parent != demo_root_id:
+                ca_id = next_child_category_id(demo_root_id)
+                if not ca_id:
+                    raise SampleDataError("샘플 하위 분류에 사용할 빈 코드가 없습니다.")
+                category = ShopCategory.objects.create(
+                    ca_id=ca_id, ca_parent=demo_root_id, ca_name=name, ca_order=slot - 1, ca_use=True,
+                )
+        elif category is None:
             category = ShopCategory.objects.create(
                 ca_id=_free_root_category_id(), ca_name=name, ca_order=slot, ca_use=True,
             )
+        if not category.ca_use:
+            category.ca_use = True
+            category.save(update_fields=["ca_use"])
+        if category.pk not in category_by_id:
             category_by_id[category.pk] = category
             manifest["categories"].append(category.pk)
             result["categories_created"] += 1
-        elif not category.ca_use:
-            category.ca_use = True
-            category.save(update_fields=["ca_use"])
         category_slots[str(slot)] = category.pk
 
     manifest["shop_category_slots"] = category_slots

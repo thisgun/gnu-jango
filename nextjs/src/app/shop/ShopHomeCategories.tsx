@@ -76,7 +76,10 @@ function ShopCategoryCarousel({ categories }: { categories: ShopCategory[] }) {
   const nextRef = useRef<HTMLButtonElement>(null);
   const scrollbarRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
-  const icons = assignCategoryIcons(categories.map((category) => category.ca_id));
+  const icons = assignCategoryIcons(
+    categories.map((category) => category.ca_id),
+    categories.map((category) => category.ca_name)
+  );
 
   useDynamicSwiper(
     swiperElRef,
@@ -136,6 +139,9 @@ function ShopCategoryCarousel({ categories }: { categories: ShopCategory[] }) {
 export function ShopHomeCategories({ categories }: { categories: ShopCategory[] }) {
   const [runtimeCategories, setRuntimeCategories] = useState<ShopCategory[] | null>(null);
   const visibleCategories = runtimeCategories ?? categories;
+  const carouselCategories = visibleCategories.flatMap((category) =>
+    category.ca_name === "데모 스토어" && category.children?.length ? category.children : [category]
+  );
 
   useEffect(() => {
     let active = true;
@@ -155,12 +161,12 @@ export function ShopHomeCategories({ categories }: { categories: ShopCategory[] 
   }, []);
 
   if (runtimeCategories === null && categories.length === 0) return <ShopCategoryRowSkeleton />;
-  if (visibleCategories.length === 0) return null;
+  if (carouselCategories.length === 0) return null;
 
   return (
     <ShopCategoryCarousel
-      key={visibleCategories.map((category) => category.ca_id).join(",")}
-      categories={visibleCategories}
+      key={carouselCategories.map((category) => category.ca_id).join(",")}
+      categories={carouselCategories}
     />
   );
 }
