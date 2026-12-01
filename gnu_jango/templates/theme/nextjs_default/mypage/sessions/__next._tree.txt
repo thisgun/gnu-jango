@@ -1,5 +1,5 @@
-:HL["/_next/static/chunks/0h9tge-zkm94h.css","style"]
-:HL["/_next/static/chunks/1pc5kalibx18r.css","style"]
+:HL["/_next/static/chunks/2o57gpjk1ui2r.css","style"]
+:HL["/_next/static/chunks/05qcb29ygcqv5.css","style"]
 :HL["/_next/static/chunks/0uija019tgc-z.css","style"]
 :HL["/_next/static/chunks/2zarqe2mw_lfn.css","style"]
 :HC["/",""]
