@@ -784,6 +784,8 @@ body[data-g5-theme-source="default"] .g5-default-header { display: contents; }
   overflow-x: clip;
 }
 .g5-default-header:has(.solune-community-header-actions.is-shop) {
+  --shop-mainbar-h: 72px;
+  --shop-mainbar-h-shrunk: 56px;
   --solune-page: #ffffff;
   --solune-surface: #ffffff;
   --solune-surface-soft: #f2f2f0;
@@ -820,6 +822,16 @@ body[data-g5-theme-source="default"] .g5-default-header { display: contents; }
 .g5-default-header:has(.solune-community-header-actions.is-shop) .solune-shop-brand-logo {
   width: auto;
   height: 30px;
+}
+/* The generic condensed header rules have fewer shop-specific selectors, so
+   keep the desktop store bar at the reference's 56px and its logo at 24px. */
+@media (min-width: 768px) {
+  .g5-default-header:has(.solune-community-header-actions.is-shop) .solune-community-header.is-condensed .solune-community-mainbar {
+    min-height: var(--shop-mainbar-h-shrunk);
+  }
+  .g5-default-header:has(.solune-community-header-actions.is-shop) .solune-community-header.is-condensed .solune-shop-brand-logo {
+    height: 24px;
+  }
 }
 .solune-shop-header-nav {
   display: flex;
@@ -931,6 +943,180 @@ body[data-g5-theme-source="default"] .g5-default-header { display: contents; }
   color: #ffffff;
   font-size: 0.625rem;
   font-weight: 800;
+}
+
+/* Hover category mega menu */
+.solune-shop-category-panel {
+  position: absolute;
+  z-index: 70;
+  top: calc(100% + 1px);
+  left: 50%;
+  display: flex;
+  width: min(1280px, calc(100vw - 32px));
+  height: min(42rem, calc(100vh - 112px));
+  min-height: min(26rem, calc(100vh - 112px));
+  flex-direction: column;
+  padding: 1.875rem 2rem 2rem;
+  transform: translate(-50%, -6px);
+  border: 1px solid var(--solune-border);
+  background: var(--solune-surface);
+  box-shadow: 0 18px 48px color-mix(in srgb, var(--solune-text) 13%, transparent);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s;
+}
+.solune-shop-category-panel.is-open {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.solune-shop-category-panel-heading {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.375rem;
+}
+.solune-shop-category-panel-heading h2 {
+  margin: 0;
+  color: var(--solune-text);
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+.solune-shop-category-close {
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--solune-text);
+  cursor: pointer;
+}
+.solune-shop-category-close svg { width: 1.125rem; height: 1.125rem; }
+.solune-shop-category-close:hover,
+.solune-shop-category-close:focus-visible { background: var(--solune-surface-soft); outline: 0; }
+.solune-shop-category-panel-content {
+  display: grid;
+  min-height: 0;
+  flex: 1 1 auto;
+  grid-template-columns: 16.25rem minmax(0, 1fr);
+}
+.solune-shop-category-rail {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 0.125rem;
+  overflow-y: auto;
+  padding-right: 1.5rem;
+  border-right: 1px solid var(--solune-border);
+}
+.solune-shop-category-tab {
+  display: flex;
+  width: 100%;
+  min-height: 2.75rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border: 0;
+  border-right: 2px solid transparent;
+  padding: 0.625rem 0.875rem;
+  background: transparent;
+  color: var(--solune-muted);
+  text-align: left;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.solune-shop-category-tab:hover,
+.solune-shop-category-tab:focus-visible,
+.solune-shop-category-tab.is-active {
+  border-right-color: var(--solune-text);
+  background: var(--solune-surface-soft);
+  color: var(--solune-text);
+  outline: 0;
+}
+.solune-shop-category-tab.is-active { font-weight: 700; }
+.solune-shop-category-tab-arrow { width: 0.875rem; height: 0.875rem; opacity: 0; }
+.solune-shop-category-tab.is-active .solune-shop-category-tab-arrow,
+.solune-shop-category-tab:hover .solune-shop-category-tab-arrow { opacity: 1; }
+.solune-shop-category-submenu {
+  min-width: 0;
+  overflow-y: auto;
+  padding-left: 2rem;
+}
+.solune-shop-category-submenu-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  border-bottom: 1px solid var(--solune-text);
+  padding: 0 0.125rem 1rem;
+}
+.solune-shop-category-submenu-heading h3 {
+  margin: 0;
+  color: var(--solune-text);
+  font-size: 1rem;
+  font-weight: 800;
+}
+.solune-shop-category-submenu-heading a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  color: var(--solune-muted);
+  font-size: 0.75rem;
+}
+.solune-shop-category-submenu-heading a:hover,
+.solune-shop-category-submenu-heading a:focus-visible { color: var(--solune-text); }
+.solune-shop-category-links {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 1.5rem;
+  align-content: start;
+  padding-top: 0.25rem;
+}
+.solune-shop-category-links a {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--solune-border);
+  padding: 0.5rem 0.25rem;
+  color: var(--solune-text-soft);
+  font-size: 0.8125rem;
+}
+.solune-shop-category-links a:hover,
+.solune-shop-category-links a:focus-visible { color: var(--solune-primary); }
+.solune-shop-category-links a span { color: var(--solune-muted); font-size: 0.6875rem; }
+.solune-shop-category-empty,
+.solune-shop-category-empty-state p {
+  margin: 1.25rem 0 0;
+  color: var(--solune-muted);
+  font-size: 0.8125rem;
+}
+.solune-shop-category-empty-state a {
+  display: inline-flex;
+  margin-top: 0.75rem;
+  color: var(--solune-text);
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .solune-shop-category-panel { padding: 1.5rem; }
+  .solune-shop-category-panel-content { grid-template-columns: 13rem minmax(0, 1fr); }
+  .solune-shop-category-rail { padding-right: 1rem; }
+  .solune-shop-category-submenu { padding-left: 1.5rem; }
+  .solune-shop-category-links { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .solune-shop-category-panel { transition: none; }
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
