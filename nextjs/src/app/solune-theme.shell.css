@@ -949,7 +949,7 @@ body[data-g5-theme-source="default"] .g5-default-header { display: contents; }
 .solune-shop-category-panel {
   position: absolute;
   z-index: 70;
-  top: calc(100% + 1px);
+  top: 100%;
   left: 50%;
   display: flex;
   width: min(1280px, calc(100vw - 32px));
