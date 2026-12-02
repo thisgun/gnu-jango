@@ -123,8 +123,8 @@ const pgFrameSources = [
   'https://*.nicepay.co.kr',
 ].join(' ');
 const pgScriptSources = pgFrameSources;
-const postcodeScriptSources = ['https://t1.daumcdn.net', 'http://t1.daumcdn.net'].join(' ');
-const postcodeImageSources = ['https://t1.daumcdn.net', 'http://t1.daumcdn.net', 'https://t1.kakaocdn.net'].join(' ');
+const postcodeScriptSources = 'https://t1.kakaocdn.net';
+const postcodeImageSources = 'https://t1.kakaocdn.net';
 const postcodeFrameSources = ['https://postcode.map.daum.net', 'https://postcode.map.kakao.com'].join(' ');
 const apiConnectSources = [
   originFromUrl(process.env.NEXT_PUBLIC_API_URL),
