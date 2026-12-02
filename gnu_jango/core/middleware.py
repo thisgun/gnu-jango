@@ -21,7 +21,7 @@ PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=()"
 
 
 def build_content_security_policy(*, unfold_admin=False, script_nonce=None):
-    script_src = ["'self'", "https:", "http://t1.daumcdn.net"]
+    script_src = ["'self'", "https:", "https://t1.kakaocdn.net"]
     if bool(getattr(settings, "G5_CSP_ALLOW_UNSAFE_SCRIPT", getattr(settings, "DEBUG", False))):
         script_src.extend(["'unsafe-inline'", "'unsafe-eval'"])
     elif unfold_admin:
