@@ -32,6 +32,12 @@ function categoryHref(category: ShopCategory) {
   return `/shop/list-${encodeURIComponent(category.ca_id)}`;
 }
 
+function clearPendingMenuClose(timerRef: { current: number | null }) {
+  if (timerRef.current === null) return;
+  clearTimeout(timerRef.current);
+  timerRef.current = null;
+}
+
 export function ShopHeaderNav() {
   const [categories, setCategories] = useState<ShopCategory[]>([]);
   const [categoriesLoaded, setCategoriesLoaded] = useState(false);
@@ -39,12 +45,38 @@ export function ShopHeaderNav() {
   const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
   const navRef = useRef<HTMLElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuCloseTimerRef = useRef<number | null>(null);
   const suppressTriggerFocus = useRef(false);
   const id = useId();
   const categoryPanelId = `${id}-category-panel`;
   const visibleCategories = getVisibleCategories(categories);
   const activeCategory = visibleCategories.find((category) => category.ca_id === activeCategoryId)
     ?? visibleCategories[0];
+
+  function cancelPendingMenuClose() {
+    clearPendingMenuClose(menuCloseTimerRef);
+  }
+
+  function openCategoryMenu() {
+    cancelPendingMenuClose();
+    setIsCategoryMenuOpen(true);
+  }
+
+  function closeCategoryMenu() {
+    cancelPendingMenuClose();
+    setIsCategoryMenuOpen(false);
+  }
+
+  function scheduleCategoryMenuClose() {
+    cancelPendingMenuClose();
+    if (navRef.current?.contains(document.activeElement)) return;
+    menuCloseTimerRef.current = window.setTimeout(() => {
+      menuCloseTimerRef.current = null;
+      if (!navRef.current?.contains(document.activeElement)) setIsCategoryMenuOpen(false);
+    }, 180);
+  }
+
+  useEffect(() => () => clearPendingMenuClose(menuCloseTimerRef), []);
 
   useEffect(() => {
     let active = true;
@@ -64,13 +96,17 @@ export function ShopHeaderNav() {
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.preventDefault();
+      clearPendingMenuClose(menuCloseTimerRef);
       suppressTriggerFocus.current = true;
       setIsCategoryMenuOpen(false);
       triggerRef.current?.focus();
       window.setTimeout(() => { suppressTriggerFocus.current = false; }, 0);
     };
     const closeOnOutsidePointer = (event: PointerEvent) => {
-      if (!navRef.current?.contains(event.target as Node)) setIsCategoryMenuOpen(false);
+      if (!navRef.current?.contains(event.target as Node)) {
+        clearPendingMenuClose(menuCloseTimerRef);
+        setIsCategoryMenuOpen(false);
+      }
     };
 
     document.addEventListener("keydown", closeOnEscape);
@@ -82,6 +118,7 @@ export function ShopHeaderNav() {
   }, [isCategoryMenuOpen]);
 
   function closeMenuAndRestoreFocus() {
+    cancelPendingMenuClose();
     suppressTriggerFocus.current = true;
     setIsCategoryMenuOpen(false);
     triggerRef.current?.focus();
@@ -107,9 +144,7 @@ export function ShopHeaderNav() {
       ref={navRef}
       aria-label="쇼핑몰 주요 메뉴"
       className="solune-shop-header-nav"
-      onMouseLeave={() => {
-        if (!navRef.current?.contains(document.activeElement)) setIsCategoryMenuOpen(false);
-      }}
+      onMouseLeave={scheduleCategoryMenuClose}
       onBlur={(event) => {
         const nextTarget = event.relatedTarget as Node | null;
         if (!nextTarget || !event.currentTarget.contains(nextTarget)) setIsCategoryMenuOpen(false);
@@ -123,11 +158,11 @@ export function ShopHeaderNav() {
           aria-haspopup="dialog"
           aria-expanded={isCategoryMenuOpen}
           aria-controls={categoryPanelId}
-          onMouseEnter={() => setIsCategoryMenuOpen(true)}
+          onMouseEnter={openCategoryMenu}
           onFocus={() => {
-            if (!suppressTriggerFocus.current) setIsCategoryMenuOpen(true);
+            if (!suppressTriggerFocus.current) openCategoryMenu();
           }}
-          onClick={() => setIsCategoryMenuOpen(true)}
+          onClick={openCategoryMenu}
         >
           <Menu aria-hidden="true" className="size-[15px]" />
           <span>카테고리</span>
@@ -141,6 +176,7 @@ export function ShopHeaderNav() {
         aria-label="상품 카테고리"
         aria-hidden={!isCategoryMenuOpen}
         inert={!isCategoryMenuOpen}
+        onMouseEnter={openCategoryMenu}
       >
         <div className="solune-shop-category-panel-heading">
           <h2>상품 카테고리</h2>
@@ -192,14 +228,14 @@ export function ShopHeaderNav() {
               >
                 <div className="solune-shop-category-submenu-heading">
                   <h3>{activeCategory.ca_name}</h3>
-                  <Link href={categoryHref(activeCategory)} onClick={() => setIsCategoryMenuOpen(false)}>
+                  <Link href={categoryHref(activeCategory)} onClick={closeCategoryMenu}>
                     전체 보기 <ChevronRight aria-hidden="true" className="size-3" />
                   </Link>
                 </div>
                 {activeCategory.children?.length ? (
                   <div className="solune-shop-category-links">
                     {activeCategory.children.map((child) => (
-                      <Link key={child.ca_id} href={categoryHref(child)} onClick={() => setIsCategoryMenuOpen(false)}>
+                      <Link key={child.ca_id} href={categoryHref(child)} onClick={closeCategoryMenu}>
                         {child.ca_name}
                         {child.item_count ? <span>{child.item_count}</span> : null}
                       </Link>
@@ -216,7 +252,7 @@ export function ShopHeaderNav() {
         ) : (
           <div className="solune-shop-category-empty-state">
             <p>{categoriesLoaded ? "상품 분류를 불러오지 못했습니다." : "상품 분류를 불러오는 중입니다."}</p>
-            <Link href="/shop/products" onClick={() => setIsCategoryMenuOpen(false)}>전체 상품 보기</Link>
+            <Link href="/shop/products" onClick={closeCategoryMenu}>전체 상품 보기</Link>
           </div>
         )}
       </div>
