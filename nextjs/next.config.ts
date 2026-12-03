@@ -436,6 +436,9 @@ const nextConfig: NextConfig = {
   distDir: process.env.G5_NEXT_DIST_DIR?.trim() || '.next',
   ...(STATIC_EXPORT ? { output: 'export' as const } : {}),
   generateBuildId: async () => process.env.G5_NEXT_BUILD_ID || 'g5-nextjs25-static',
+  // `next dev` blocks dev resources (HMR, RSC) for any host but localhost; the local Django
+  // links and docs use 127.0.0.1:3000, so allow it. Ignored by `next build`.
+  allowedDevOrigins: ['127.0.0.1'],
   trailingSlash: false,
   images: {
     unoptimized: STATIC_EXPORT,
