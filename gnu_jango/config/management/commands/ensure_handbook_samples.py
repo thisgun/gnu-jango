@@ -33,7 +33,13 @@ class Command(BaseCommand):
             "--update-unedited",
             action="store_true",
             help="Rewrite only the sample chapters nobody edited (their sample signature still matches) with "
-            "the current sample text; edited ones are listed in chapters_kept. Safe on a deployed manual.",
+            "the current sample text. Missing books and chapters are skipped unless --restore-missing is given.",
+        )
+        parser.add_argument(
+            "--restore-missing",
+            action="store_true",
+            default=None,
+            help="Also recreate missing sample books and chapters when using --update-unedited.",
         )
 
     def handle(self, *args, **options):
@@ -50,6 +56,7 @@ class Command(BaseCommand):
                     refresh=options["refresh"],
                     refresh_titles=options["refresh_chapter"],
                     update_unedited=options["update_unedited"],
+                    restore_missing=options["restore_missing"],
                 )
         except handbook_samples.HandbookSampleError as exc:
             raise CommandError(str(exc)) from exc

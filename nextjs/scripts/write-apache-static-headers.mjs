@@ -21,8 +21,8 @@ const PG_FRAME_SOURCES = [
 ].join(' ');
 const PG_SCRIPT_SOURCES = PG_FRAME_SOURCES;
 const POSTCODE_FRAME_SOURCES = ['https://postcode.map.daum.net', 'https://postcode.map.kakao.com'].join(' ');
-const POSTCODE_SCRIPT_SOURCES = 'https://t1.daumcdn.net http://t1.daumcdn.net';
-const POSTCODE_IMAGE_SOURCES = 'https://t1.daumcdn.net http://t1.daumcdn.net https://t1.kakaocdn.net';
+const POSTCODE_SCRIPT_SOURCES = 'https://t1.kakaocdn.net';
+const POSTCODE_IMAGE_SOURCES = 'https://t1.kakaocdn.net';
 const SCRIPT_SOURCES = [
   `'self'`,
   `'unsafe-inline'`,

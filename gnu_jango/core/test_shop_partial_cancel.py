@@ -25,7 +25,8 @@ from gnu_jango.shop.models import (
 )
 from gnu_jango.shop.order_coupons import order_coupon_totals
 from gnu_jango.shop.order_flow import order_misu
-from gnu_jango.shop.order_lines import change_order_lines, plan_line_change
+from gnu_jango.shop.order_lines import active_line_ids, change_order_lines, plan_line_change
+from gnu_jango.shop.order_statuses import sold_line_q
 
 URLOPEN = "gnu_jango.api.shop_payments.urllib_request.urlopen"
 
@@ -79,6 +80,19 @@ class PartialCancelBase(TestCase):
 
 
 class UnpaidPartialCancelTests(PartialCancelBase):
+    def test_legacy_inactive_aliases_match_sales_and_order_filters(self):
+        order = self.make_order("주문", paid=0)
+        for status in ("canceled", "return", "returned"):
+            with self.subTest(status=status):
+                # Model saves normalize new values. The direct update represents old imports.
+                order.items.filter(pk=self.cap_line.pk).update(ct_status=status)
+                self.assertEqual(active_line_ids(order), [self.shirt_line.pk])
+                self.assertEqual(list(order.items.filter(sold_line_q()).values_list("pk", flat=True)), [self.shirt_line.pk])
+        self.cap_line.ct_status = "returned"
+        self.cap_line.save(update_fields=["ct_status"])
+        self.cap_line.refresh_from_db()
+        self.assertEqual(self.cap_line.ct_status, "반품")
+
     def test_cancelling_a_line_restores_its_stock_and_reprices_the_order(self):
         order = self.make_order("주문", paid=0)
         with patch(URLOPEN) as urlopen:

@@ -1,16 +1,20 @@
 name: Handbook sync
 
 # Run by hand after a merge changes the handbook sample text (gnu_jango/config/handbook_*_content.py).
-# It rewrites only the sample chapters nobody edited, keeps edited ones (listed as chapters_kept), and
-# rebuilds the search index. It is not part of CD because ensure_handbook_samples also recreates sample
-# chapters and books that are missing, which would bring back ones an operator deleted on purpose.
+# Updates existing unedited samples and rebuilds the search index. Missing books and chapters
+# are restored only when the operator selects that option.
 on:
   workflow_dispatch:
+    inputs:
+      restore_missing:
+        description: Also add missing sample books and chapters (including deleted samples)
+        type: boolean
+        default: false
 
 # Same group as CD on main, so a sync never overlaps the handbook migrations of a deploy.
 concurrency:
   group: cd-refs/heads/main
-  cancel-in-progress: false
+  queue: max
 
 permissions:
   contents: read
@@ -28,6 +32,9 @@ jobs:
       ENVIRONMENT: Development
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -45,7 +52,14 @@ jobs:
       - name: Refuse to run with unapplied migrations
         run: python manage.py migrate --check
       - name: Update the unedited sample chapters
-        run: python manage.py ensure_handbook_samples --update-unedited
+        env:
+          RESTORE_MISSING: ${{ inputs.restore_missing }}
+        run: |
+          args=(--update-unedited)
+          if [ "$RESTORE_MISSING" = true ]; then
+            args+=(--restore-missing)
+          fi
+          python manage.py ensure_handbook_samples "${args[@]}"
       # Vercel serves the built-in 2-gram tokenizer (no Kiwi, docs/04-deploy/handbook-demo.md), and so does this run.
       - name: Rebuild the search index
         run: python manage.py rebuild_search_index
