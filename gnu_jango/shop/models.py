@@ -11,6 +11,8 @@ from django.utils.translation import gettext_lazy as _
 from django.core.validators import FileExtensionValidator, MaxValueValidator
 from simple_history.models import HistoricalRecords
 
+from .order_statuses import STATUS_ORDERED, canonical_status
+
 
 # youngcart 완료: the status whose lines earn their purchase point (ct_complete_time is its clock).
 ORDER_ITEM_STATUS_COMPLETED = "완료"
@@ -687,7 +689,7 @@ class ShopCoupon(models.Model):
 
 
 class ShopCouponLog(models.Model):
-    cl_id = models.BigIntegerField(primary_key=True)
+    cl_id = models.BigAutoField(primary_key=True)
     coupon = models.ForeignKey(
         ShopCoupon,
         to_field="cp_id",
@@ -891,7 +893,7 @@ class ShopOrderItem(models.Model):
     ct_point_use = models.BooleanField(default=False)
     ct_complete_time = models.DateTimeField(null=True, blank=True)
     ct_option = models.CharField(max_length=255, blank=True, default="")
-    ct_status = models.CharField(max_length=50, default="order")
+    ct_status = models.CharField(max_length=50, default=STATUS_ORDERED)
     io_type = models.PositiveSmallIntegerField(default=0)
     io_price = models.IntegerField(default=0)
     ct_notax = models.PositiveSmallIntegerField(default=0)
@@ -924,11 +926,21 @@ class ShopOrderItem(models.Model):
 
     def save(self, *args, **kwargs):
         update_fields = kwargs.get("update_fields")
-        if self.sync_complete_time() and update_fields is not None and "ct_status" in update_fields:
-            kwargs["update_fields"] = {*update_fields, "ct_complete_time"}
+        if update_fields is None or "ct_status" in update_fields:
+            self.ct_status = canonical_status(self.ct_status)
+            if self.sync_complete_time() and update_fields is not None:
+                kwargs["update_fields"] = {*update_fields, "ct_complete_time"}
         super().save(*args, **kwargs)
 
     history = HistoricalRecords()
+
+
+class ShopCheckoutRequest(models.Model):
+    key = models.CharField(max_length=64, primary_key=True)
+    request_digest = models.CharField(max_length=64)
+    order = models.ForeignKey(ShopOrder, on_delete=models.CASCADE)
+    sealed_response = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
 
 class ShopOrderData(models.Model):

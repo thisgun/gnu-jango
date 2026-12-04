@@ -503,6 +503,25 @@ class HandbookSamplesTests(TestCase):
         self.assertTrue(samples.is_unedited(current.wr_content))
         self.assertEqual(older.wr_content, "<p>older unsigned text</p>")
 
+    def test_update_unedited_needs_explicit_restore_and_keeps_edited_link_targets(self):
+        samples.ensure_samples()
+        missing = Post.objects.get(wr_subject="플러그인 만들기")
+        missing_pk = missing.pk
+        missing.delete()
+        edited = Post.objects.get(wr_subject=PLUGIN_LINK_TITLES[0])
+        edited.wr_content = "<p>운영자가 쓴 내용</p>"
+        edited.save(update_fields=["wr_content"])
+
+        result = samples.ensure_samples(update_unedited=True)
+        edited.refresh_from_db()
+        self.assertEqual(result["chapters_created"], 0)
+        self.assertFalse(Post.objects.filter(pk=missing_pk).exists())
+        self.assertEqual(edited.wr_content, "<p>운영자가 쓴 내용</p>")
+
+        result = samples.ensure_samples(update_unedited=True, restore_missing=True)
+        self.assertEqual(result["chapters_created"], 1)
+        self.assertTrue(Post.objects.filter(wr_subject="플러그인 만들기").exists())
+
     def test_refresh_chapter_rewrites_only_the_named_chapter(self):
         samples.ensure_samples()
         named = Post.objects.get(board__bo_table="hb_start", wr_subject="글 써 보기")

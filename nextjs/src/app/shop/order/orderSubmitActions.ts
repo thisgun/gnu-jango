@@ -1,4 +1,4 @@
-import { api, type ApiResponse } from "@/lib/api";
+import { api, ApiError, type ApiResponse } from "@/lib/api";
 import { requestPayment as requestPaymentAction } from "@/lib/payment";
 import type { AddressForm, AddressSelection } from "./orderAddressHelpers";
 import type { PaymentConfig, PaymentNotice } from "./orderPaymentHelpers";
@@ -39,13 +39,38 @@ type RequestPreparedOrderPaymentInput = {
 
 type ApiPost = <T>(path: string, body?: unknown) => Promise<ApiResponse<T>>;
 
+const checkoutRetries = new Map<string, { body: string; key: string }>();
+
+async function postOrder<T>(path: string, body?: unknown): Promise<ApiResponse<T>> {
+  if (path !== "/shop/orders" && path !== "/shop/payment/prepare") return api.post(path, body);
+
+  const serialized = JSON.stringify(body);
+  const previous = checkoutRetries.get(path);
+  const attempt = previous?.body === serialized && previous ? previous : {
+    body: serialized,
+    key: Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join(""),
+  };
+  checkoutRetries.set(path, attempt);
+  const clearAttempt = () => {
+    if (checkoutRetries.get(path) === attempt) checkoutRetries.delete(path);
+  };
+  try {
+    const response = await api.post<T>(path, body, { headers: { "Idempotency-Key": attempt.key } });
+    clearAttempt();
+    return response;
+  } catch (error) {
+    if (error instanceof ApiError && error.status >= 400 && error.status < 500) clearAttempt();
+    throw error;
+  }
+}
+
 export type OrderSubmitActionsDeps = {
   post: ApiPost;
   requestPayment: typeof requestPaymentAction;
 };
 
 const defaultOrderSubmitActionsDeps: OrderSubmitActionsDeps = {
-  post: (path, body) => api.post(path, body),
+  post: postOrder,
   requestPayment: requestPaymentAction,
 };
 

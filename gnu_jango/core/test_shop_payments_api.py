@@ -8,13 +8,16 @@ points, coupons, raw logs), not only at status codes.
 import hashlib
 import hmac
 import json
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
+from threading import Barrier
 from unittest.mock import MagicMock, patch
 from urllib import error as urllib_error
 from urllib.parse import urlencode
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase, override_settings
+from django.db import connections
+from django.test import TestCase, TransactionTestCase, override_settings, skipUnlessDBFeature
 from django.utils import timezone
 from rest_framework.test import APIClient
 
@@ -276,6 +279,40 @@ class PaymentConfigTests(PaymentTestBase):
 # ---------------------------------------------------------------------------
 class PaymentPrepareTests(PaymentTestBase):
     @override_settings(**FAKE_TOSS)
+    def test_guest_retry_replays_the_prepared_order_after_cart_consumption(self):
+        guest = APIClient()
+        self.add_to_cart(client=guest)
+        body = {**ORDER_FIELDS, "od_settle_case": "card", "pg_service": "toss", "od_pwd": "guest-pass-1"}
+        header = {"HTTP_IDEMPOTENCY_KEY": "prepare-retry-0001"}
+
+        first = self.post(PREPARE_URL, body, client=guest, **header)
+        retry = self.post(PREPARE_URL, body, client=guest, **header)
+        self.assertEqual(first.status_code, 200, first.content[:400])
+        self.assertEqual(retry.json(), first.json())
+        self.assertEqual((ShopOrder.objects.count(), self.stock()), (1, 9))
+
+        changed = self.post(PREPARE_URL, {**body, "od_name": "Different buyer"}, client=guest, **header)
+        self.assertEqual((changed.status_code, changed.json()["code"]), (409, "checkout_key_conflict"))
+
+        outsider = self.post(PREPARE_URL, body, client=APIClient(), **header)
+        self.assertEqual((outsider.status_code, outsider.json()["code"]), (400, "cart_empty"))
+
+    def test_bank_order_retry_returns_existing_order_and_keeps_new_cart_items(self):
+        self.add_to_cart()
+        url = "/api/v1/shop/orders"
+        body = {**ORDER_FIELDS, "od_settle_case": "bank", "od_bank_account": BANK_ACCOUNT, "od_deposit_name": "Buyer"}
+        header = {"HTTP_IDEMPOTENCY_KEY": "bank-order-retry-0001"}
+
+        first = self.post(url, body, **header)
+        self.assertEqual(first.status_code, 201, first.content[:400])
+        self.add_to_cart()
+        retry = self.post(url, body, **header)
+
+        self.assertEqual(retry.json(), first.json())
+        self.assertEqual((ShopOrder.objects.count(), self.stock()), (1, 9))
+        self.assertEqual(len(self.client.get("/api/v1/shop/cart").json()["data"]["items"]), 1)
+
+    @override_settings(**FAKE_TOSS)
     def test_prepare_creates_a_pending_order_for_the_cart_total(self):
         response = self.prepare()
 
@@ -529,6 +566,39 @@ class PaymentPrepareTests(PaymentTestBase):
 
         self.assertEqual(data["amount"], PRODUCT_PRICE)
         self.assertEqual(self.points(), 80000)
+
+
+@override_settings(**FAKE_TOSS)
+class CheckoutConcurrencyTests(TransactionTestCase):
+    @skipUnlessDBFeature("has_select_for_update")
+    def test_concurrent_checkouts_cannot_both_consume_guest_cart(self):
+        product = ShopProduct.objects.create(
+            it_id="CONCURRENT-CHECKOUT", it_name="Concurrent checkout", it_price=PRODUCT_PRICE, it_stock_qty=10, it_use="1"
+        )
+        guest = APIClient()
+        added = guest.post("/api/v1/shop/cart", {"it_id": product.pk, "ct_qty": 1}, format="json")
+        self.assertIn(added.status_code, (200, 201))
+        ready = Barrier(2, timeout=10)
+
+        def submit(key):
+            client = APIClient()
+            client.cookies.update(guest.cookies)
+            try:
+                ready.wait()
+                response = client.post(
+                    PREPARE_URL, {**ORDER_FIELDS, "od_settle_case": "card", "pg_service": "toss", "od_pwd": "guest-pass-1"},
+                    format="json", HTTP_IDEMPOTENCY_KEY=key,
+                )
+                return response.status_code, response.json()
+            finally:
+                connections.close_all()
+
+        with ThreadPoolExecutor(max_workers=2) as workers:
+            replies = list(workers.map(submit, ("checkout-concurrent-1", "checkout-concurrent-2")))
+        self.assertEqual(sorted(status for status, _ in replies), [200, 400], replies)
+        self.assertEqual(next(body["code"] for status, body in replies if status == 400), "cart_empty")
+        product.refresh_from_db()
+        self.assertEqual((ShopOrder.objects.count(), product.it_stock_qty), (1, 9))
 
 
 # ---------------------------------------------------------------------------

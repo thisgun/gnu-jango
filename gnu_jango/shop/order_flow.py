@@ -16,6 +16,7 @@ from gnu_jango.shop.order_hooks import order_status_changed
 from gnu_jango.shop.order_statuses import (
     INACTIVE_LINE_STATUSES,
     STATUS_ALIASES,
+    canonical_status,
     STATUS_CANCELLED,
     STATUS_COMPLETED,
     STATUS_ORDERED,
@@ -64,11 +65,6 @@ class StatusChange:
 
     def __bool__(self):
         return self.ok
-
-
-def canonical_status(value):
-    status = str(value or "").strip()
-    return STATUS_ALIASES.get(status.lower(), status)
 
 
 def paid_amount(order):
