@@ -10,7 +10,8 @@ from django.core.files.base import File
 from django.core.files.images import get_image_dimensions
 from django.core.files.storage import default_storage
 from django.core.management.base import BaseCommand, CommandError
-from django.db import transaction
+from django.core.management.color import no_style
+from django.db import connection, transaction
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
 
@@ -44,6 +45,7 @@ from gnu_jango.shop.models import (
     generate_order_uid,
 )
 from gnu_jango.shop.item_info import parse_item_info_value
+from gnu_jango.shop.order_statuses import STATUS_ORDERED, canonical_status
 from gnu_jango.users.hashers import convert_gnuboard_password_hash
 from gnu_jango.users.models import Profile, User_Memo, User_Point
 
@@ -1766,7 +1768,7 @@ class Command(BaseCommand):
             order_item.ct_qty = max(integer(row, "ct_qty", 1), 1)
             order_item.ct_point = integer(row, "ct_point", 0)
             order_item.ct_option = text(row, "ct_option", max_length=255) or text(row, "io_id", max_length=255)
-            order_item.ct_status = text(row, "ct_status", "order", max_length=50) or "order"
+            order_item.ct_status = canonical_status(text(row, "ct_status", max_length=50)) or STATUS_ORDERED
             order_item.io_type = integer(row, "io_type", 0)
             order_item.io_price = integer(row, "io_price", 0)
             order_item.ct_notax = integer(row, "ct_notax", 0)
@@ -1917,7 +1919,14 @@ class Command(BaseCommand):
             count += 1
         return count
 
+    @transaction.atomic
     def import_shop_coupon_logs(self, rows):
+        if connection.vendor == "postgresql":
+            # Explicit legacy IDs do not advance an identity sequence. Keep live writers out
+            # between the first explicit insert and resetting the sequence to the imported high water mark.
+            table = connection.ops.quote_name(ShopCouponLog._meta.db_table)
+            with connection.cursor() as cursor:
+                cursor.execute(f"LOCK TABLE {table} IN SHARE ROW EXCLUSIVE MODE")
         count = 0
         for row in rows:
             cl_id = integer(row, "cl_id", 0)
@@ -1939,6 +1948,10 @@ class Command(BaseCommand):
                 },
             )
             count += 1
+        if count:
+            with connection.cursor() as cursor:
+                for statement in connection.ops.sequence_reset_sql(no_style(), [ShopCouponLog]):
+                    cursor.execute(statement)
         return count
 
     def import_shop_personal_pays(self, rows):

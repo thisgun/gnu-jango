@@ -14,6 +14,7 @@ from django.db.models import Case, F, Value, When
 from django.utils import timezone
 
 from gnu_jango.shop.models import ORDER_ITEM_STATUS_COMPLETED, ShopOrderItem
+from gnu_jango.shop.order_statuses import canonical_status
 from gnu_jango.shop.shop_options import shop_options
 from gnu_jango.users import point_ledger
 from gnu_jango.users.models import User_Point
@@ -81,6 +82,7 @@ def item_status_update(status, now=None):
 
     ct_complete_time comes first: MySQL evaluates SET assignments left to right, so the CASE must
     read the old ct_status (youngcart orderformcartupdate.php orders them the same way)."""
+    status = canonical_status(status)
     if status != ORDER_ITEM_STATUS_COMPLETED:
         return {"ct_complete_time": None, "ct_status": status}
     now = now or timezone.now()
@@ -105,6 +107,7 @@ def save_order_item_status(queryset, status, *, reason=""):
     audit trail complete.
     """
 
+    status = canonical_status(status)
     changed = []
     for item in queryset.select_for_update():
         item.ct_status = status

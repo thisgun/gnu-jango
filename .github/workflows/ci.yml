@@ -108,6 +108,8 @@ jobs:
         run: npm run typecheck
       - name: Lint
         run: npm run lint
+      - name: Server-mode redirects (/admin to Django)
+        run: npm run check:server-redirects
       - name: Payment return tests
         run: npm run test:payment:return
       - name: Install browser for notification recovery tests
@@ -288,3 +290,94 @@ jobs:
       - name: Container logs
         if: failure()
         run: docker logs web || true
+
+  server-smoke:
+    # The nextjs job above and the e2e job cover the static theme export. This one runs Next as its
+    # own server (G5_NEXT_RUNTIME=server, the production build) in front of a seeded Django and runs
+    # nextjs/tests/server-smoke.spec.ts, the same spec `npm run dev:local` runs. It catches a broken
+    # API proxy, a missing dev origin or a lost /admin redirect before they reach a local setup.
+    # The server build writes to .next-server-build, apart from the static theme export.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      DJANGO_SETTINGS_MODULE: example.settings
+      ENVIRONMENT: Development
+      SECRET_KEY: ci-server-smoke-secret-key
+      ALLOWED_HOSTS: 127.0.0.1,localhost
+      DATABASE_URL: sqlite:///server-smoke-ci.sqlite3
+      CELERY_TASK_ALWAYS_EAGER: "True"
+      E2E_MEMBER_PASSWORD: e2e-ci-${{ github.run_id }}
+      G5_NEXT_RUNTIME: server
+      G5_API_INTERNAL_URL: http://127.0.0.1:8000/api/v1
+      NEXT_PUBLIC_API_URL: ""
+      NEXT_PUBLIC_G5_URL: http://127.0.0.1:8000
+      NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
+      PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+      - name: Prepare the disposable database
+        run: |
+          python manage.py migrate --noinput
+          python manage.py seed_e2e_shop --i-know-this-is-disposable
+          python manage.py ensure_demo_samples --apply
+      - name: Start Django
+        run: |
+          nohup python manage.py runserver 127.0.0.1:8000 --noreload > "$RUNNER_TEMP/django.log" 2>&1 &
+          for attempt in $(seq 1 30); do
+            curl -fsS -o /dev/null http://127.0.0.1:8000/api/v1/status && exit 0
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/django.log"
+          exit 1
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22.14.0"
+          cache: npm
+          cache-dependency-path: nextjs/package-lock.json
+      - name: Install Node dependencies
+        working-directory: nextjs
+        run: npm ci
+      - name: Install browser
+        working-directory: nextjs
+        run: npx playwright install --with-deps chromium
+      - name: Build Next in server mode
+        working-directory: nextjs
+        run: npm run build:server
+      - name: Start Next
+        working-directory: nextjs
+        run: |
+          nohup npm run start:server -- --hostname 127.0.0.1 --port 3000 > "$RUNNER_TEMP/next.log" 2>&1 &
+          for attempt in $(seq 1 30); do
+            curl -fsS -o /dev/null http://127.0.0.1:3000/api/v1/status && exit 0
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/next.log"
+          exit 1
+      - name: Server-mode smoke
+        working-directory: nextjs
+        env:
+          PLAYWRIGHT_HTML_OPEN: never
+        run: npx playwright test tests/server-smoke.spec.ts --reporter=list,html
+      - name: Django and Next logs
+        if: failure()
+        run: |
+          echo "--- django ---"; cat "$RUNNER_TEMP/django.log" || true
+          echo "--- next ---"; cat "$RUNNER_TEMP/next.log" || true
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: server-smoke-report
+          path: |
+            nextjs/playwright-report/
+            nextjs/test-results/
+          retention-days: 7
