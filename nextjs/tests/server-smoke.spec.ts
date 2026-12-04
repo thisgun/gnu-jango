@@ -56,7 +56,8 @@ const routes: Route[] = [
   },
 ];
 
-function watchPage(page: Page) {
+function watchPage(page: Page, appOrigin: string) {
+  const ownOrigins = new Set([appOrigin, new URL(G5_ORIGIN).origin]);
   const problems: string[] = [];
   page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
   page.on('console', (message) => {
@@ -65,9 +66,9 @@ function watchPage(page: Page) {
     if (!CONSOLE_NOISE.some((noise) => noise.test(text))) problems.push(`console.error: ${text}`);
   });
   page.on('response', (response) => {
-    const { pathname } = new URL(response.url());
-    if (pathname.startsWith('/api/') && response.status() >= 500) {
-      problems.push(`${response.status()} ${pathname}`);
+    const url = new URL(response.url());
+    if (ownOrigins.has(url.origin) && response.status() >= 500) {
+      problems.push(`${response.status()} ${url.pathname}`);
     }
   });
   return problems;
@@ -91,9 +92,9 @@ for (const route of routes) {
     continue;
   }
 
-  test(route.name, async ({ page, request }) => {
+  test(route.name, async ({ page, request, baseURL }) => {
     const path = await resolvePath(route, request);
-    const problems = watchPage(page);
+    const problems = watchPage(page, new URL(baseURL ?? 'http://127.0.0.1:3000').origin);
     const response = await page.goto(path, { waitUntil: 'networkidle' });
     expect(response?.status() ?? 0, `${path} status`).toBeLessThan(400);
 
