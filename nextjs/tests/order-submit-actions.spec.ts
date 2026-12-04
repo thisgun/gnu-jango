@@ -195,6 +195,33 @@ test.describe("order submit actions", () => {
     ]);
   });
 
+  test("reuses the same checkout key after a lost response and rotates it on success", async () => {
+    const fetchedKeys: string[] = [];
+    const originalFetch = globalThis.fetch;
+    const input = {
+      orderBody: { od_name: "Retry Buyer", od_settle_case: "bank" },
+      bankAccount: "Bank 123",
+      depositName: "Retry Buyer",
+    };
+    try {
+      globalThis.fetch = async (_resource, options) => {
+        fetchedKeys.push(new Headers(options?.headers).get("Idempotency-Key") || "");
+        if (fetchedKeys.length === 1) throw new TypeError("connection interrupted");
+        return Response.json({ success: true, data: { od_id: "order-1" } });
+      };
+
+      await expect(createBankOrder(input)).rejects.toThrow("connection interrupted");
+      await expect(createBankOrder(input)).resolves.toEqual({ od_id: "order-1" });
+      await createBankOrder(input);
+
+      expect(fetchedKeys[0]).toMatch(/^[0-9a-f]{32}$/);
+      expect(fetchedKeys[1]).toBe(fetchedKeys[0]);
+      expect(fetchedKeys[2]).not.toBe(fetchedKeys[0]);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
   test("prepares payment and dispatches a normalized payment request", async () => {
     const prepared: PreparedPaymentResponse = {
       order_id: "order-1",
