@@ -13,6 +13,7 @@ from gnu_jango.shop.models import ShopOrder
 from gnu_jango.shop.order_hooks import order_status_changed
 from gnu_jango.shop.order_statuses import (
     INACTIVE_LINE_STATUSES,
+    STATUS_ALIASES,
     canonical_status,
     STATUS_CANCELLED,
     STATUS_COMPLETED,
