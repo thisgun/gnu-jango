@@ -92,6 +92,8 @@ hit@3 80% 미만이면 실패합니다.
 
 ### 이미 배포한 샘플 글 고치기
 
+Vercel 핸드북은 GitHub **Actions → Handbook sync → Run workflow**에서 브랜치 `main`을 선택해 실행합니다. 작업은 GitHub `production` 환경의 `HANDBOOK_DATABASE_URL`(Supabase Session pooler `5432`, TLS)로 연결하고, 마이그레이션 상태를 확인한 뒤 본문과 검색 색인을 반영합니다. 새 책이나 장을 추가하려면 `restore_missing`을 선택합니다. 이 옵션은 관리자가 삭제한 샘플도 복원합니다. [배포 환경 설정](deployment-profiles.md#cicd-github-actions)
+
 `ensure_handbook_samples`를 다시 실행하면 빠진 책·장만 추가합니다. 기존 장의 본문, 책 이름·순서·접근 권한, 선택한
 매뉴얼 그룹(`cf_docs_group`)은 그대로 둡니다.
 
@@ -100,6 +102,7 @@ hit@3 80% 미만이면 실패합니다.
 - 샘플 장은 본문 끝에 자기 내용의 서명(`<!-- hb-sample:… -->`, 화면에는 보이지 않음)을 달고 만들어집니다.
 - `--update-unedited`는 서명이 본문과 그대로 맞는 장, 즉 **아무도 고치지 않은 장만** 현재 샘플 내용으로 바꿉니다.
   관리자가 한 글자라도 고친 장(편집기가 서식만 바꾼 경우 포함)은 그대로 두고 결과의 `chapters_kept`에 제목을 적습니다.
+- 기본값으로 빠진 책과 장은 건너뜁니다. 샘플을 추가하거나 복원하려면 `--update-unedited --restore-missing`을 실행합니다.
 - 서명이 생기기 전에 만든 장은 본문이 현재 샘플과 똑같을 때만 서명을 붙입니다(`chapters_signed`, 내용 변경 없음).
   그보다 옛 문구인 장은 고친 장으로 보고 남깁니다.
 - 남은 장이 실제로는 옛 샘플 문구일 뿐이면(배포 DB 본문과 현재 샘플을 비교해 확인), 그 장만

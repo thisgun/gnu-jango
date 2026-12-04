@@ -21,8 +21,8 @@ GNU Jango는 그누보드5·영카트의 게시판, 회원, 쇼핑몰 기능을 
 
 | 구분 | 구성 |
 |---|---|
-| 백엔드 | Python 3.12 (`.python-version`, CI와 Docker 기준), Django 6.1.2, Django REST Framework |
-| 프런트엔드 | Next.js 16.3.8, React 19.2.7 (`nextjs/`) |
+| 백엔드 | Python 3.12 (`.python-version`, CI와 Docker 기준), Django 6.1.3, Django REST Framework |
+| 프런트엔드 | Next.js 16.4.6, React 19.3.1 (`nextjs/`) |
 | 관리자 | django-unfold, 테마 설정(`/admin/theme/`), 샘플 데이터(`/admin/sample-data/`) |
 | 개발 DB | SQLite |
 | 운영 배포 | Vercel + Supabase, Docker Compose 기반 VPS, 프런트엔드·API 분리형 |
@@ -275,7 +275,9 @@ python manage.py migrate
 python manage.py collectstatic --noinput
 ```
 
-샘플 매뉴얼의 새 책·장을 반영하려면 `python manage.py ensure_handbook_samples`를 실행하고, 검색에도 나오도록 이어서 `python manage.py rebuild_search_index`를 실행합니다. `ensure_handbook_samples`는 이미 있는 장의 본문을 바꾸지 않습니다. `--refresh`를 붙이면 샘플 장 제목을 가진 모든 글의 본문을 저장소 원고로 다시 쓰므로 관리자에서 고친 내용도 사라집니다. 고쳐진 문구 하나만 반영하려면 관리자에서 그 장을 직접 수정하세요. 테마 소스를 바꾼 경우에는 로컬에서 테마를 빌드하고 생성 결과 두 폴더를 함께 Git에 올려야 합니다. PythonAnywhere에서는 Next.js `npm run dev`가 아니라 Django Web 앱을 실행합니다.
+샘플 매뉴얼의 새 책·장을 추가하려면 `python manage.py ensure_handbook_samples`를 실행합니다. 이미 발행한 샘플 가운데 편집하지 않은 본문을 갱신하려면 `--update-unedited`를 사용합니다. 이 모드에서 빠진 책과 장도 추가하려면 `--restore-missing`을 지정합니다. 이어서 `python manage.py rebuild_search_index`를 실행하면 검색에도 반영됩니다. Vercel의 운영 핸드북은 GitHub Actions의 **Handbook sync**를 사용합니다. [핸드북 운영 안내](docs/04-deploy/handbook-demo.md#이미-배포한-샘플-글-고치기)
+
+테마 소스를 바꾼 경우에는 테마를 빌드하고 생성 결과 두 폴더를 함께 Git에 올립니다. PythonAnywhere는 Django Web 앱으로 테마를 제공합니다.
 
 무료 계정의 웹 앱은 한 달 뒤 멈춥니다. 만료 전에 Web 탭의 연장 버튼을 눌러야 하며, 사이트를 주기적으로 호출하는 것만으로는 연장되지 않습니다.
 
