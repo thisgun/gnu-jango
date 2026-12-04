@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
+    "dev:local": "node scripts/dev-local.mjs",
     "build": "node scripts/build-next.mjs",
     "build:server": "node scripts/server-runtime.mjs build",
     "build:theme": "npm run build -- --runtime=static && node scripts/sync-static-theme.mjs && node scripts/check-static-theme-sync.mjs",
