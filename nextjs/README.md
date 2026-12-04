@@ -14,13 +14,22 @@ covers Django static export and independent Node server modes.
 ## Local Development
 
 ```powershell
-$env:G5_NEXT_RUNTIME = 'server'
 npm install
-npm run dev
+npm run dev:local
 ```
 
-The default Next.js dev URL is `http://localhost:3000`. Use server mode in
-development to exercise rewrites and dynamic routes. `build:theme` explicitly
+`dev:local` starts Django on `127.0.0.1:8000` (reusing one that already answers) and
+Next in server mode on `127.0.0.1:3000` with the proxy environment set for you,
+then runs `tests/server-smoke.spec.ts`. `--smoke-only` checks servers that are
+already running and `--no-smoke` only starts them. `--django-port` and `--next-port`
+(or `G5_DJANGO_PORT` and `G5_NEXT_PORT`) change the ports, `G5_PYTHON` picks the
+interpreter and `DATABASE_URL` is passed through to Django. CI runs the same spec
+against a production server build in the `server-smoke` job.
+
+Server mode exercises rewrites and dynamic routes. A bare `npm run dev` needs
+`G5_NEXT_RUNTIME=server` and the variables from `.env.example` to do the same.
+
+`build:theme` explicitly
 uses static export mode for the Django theme, even if the shell still has
 `G5_NEXT_RUNTIME=server` set. The static build runs in a temporary copy of the
 Next.js project because Next 15 uses `.next` internally during export. The
