@@ -55,6 +55,19 @@ const PRIMARY_ICONS: Record<string, LucideIcon> = {
   c0: Star,
 };
 
+const CATEGORY_NAME_ICONS: Record<string, LucideIcon> = {
+  데스크: Monitor,
+  주방: Utensils,
+  문구: Pencil,
+  리빙: Home,
+  "티 & 커피": Coffee,
+  "침구 & 홈텍스타일": Bed,
+  "가방 & 잡화": ShoppingBag,
+  "기프트 & 패키지": Gift,
+  "뷰티 & 케어": Heart,
+  "반려 생활": PawPrint,
+};
+
 const FALLBACK_ICONS: LucideIcon[] = [
   Tag,
   Box,
@@ -87,12 +100,12 @@ function hash(text: string): number {
 }
 
 /** 분류 목록 순서대로 아이콘을 배정한다. 반환 배열은 입력과 같은 길이다. */
-export function assignCategoryIcons(categoryIds: string[]): LucideIcon[] {
+export function assignCategoryIcons(categoryIds: string[], categoryNames: string[] = []): LucideIcon[] {
   const used = new Set<LucideIcon>();
 
-  return categoryIds.map((caId) => {
+  return categoryIds.map((caId, index) => {
     const key = caId.replace(/[^0-9a-z]/gi, "").slice(0, 2).toLowerCase();
-    const primary = PRIMARY_ICONS[key];
+    const primary = CATEGORY_NAME_ICONS[categoryNames[index]?.trim()] ?? PRIMARY_ICONS[key];
     let icon: LucideIcon | undefined = primary && !used.has(primary) ? primary : undefined;
 
     if (!icon) {

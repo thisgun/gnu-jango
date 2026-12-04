@@ -14,10 +14,7 @@ from rest_framework.permissions import BasePermission
 
 from gnu_jango.config.models import Config
 from gnu_jango.core.thumbnails import thumbnail_url
-from gnu_jango.shop.models import (
-    ShopProduct,
-    ShopCouponLog,
-)
+from gnu_jango.shop.models import ShopProduct
 from gnu_jango.shop.order_statuses import (
     INACTIVE_LINE_STATUSES,
     STATUS_ALIASES,
@@ -369,11 +366,6 @@ def parse_ct_ids(value):
     else:
         parts = str(value or "").split(",")
     return {str(item).strip() for item in parts if str(item).strip()}
-
-
-def next_coupon_log_id():
-    latest = ShopCouponLog.objects.order_by("-cl_id").values_list("cl_id", flat=True).first()
-    return int(latest or 0) + 1
 
 
 def generate_numeric_order_id():

@@ -67,6 +67,20 @@ function originFromUrl(value?: string): string {
   }
 }
 
+type Redirects = Awaited<ReturnType<NonNullable<NextConfig['redirects']>>>;
+
+// The admin is Django's, not a Next.js page, and the theme links to it on its own origin (/admin/).
+// Send it to the public Django host; skip it when that host is unknown or is this server (a loop).
+function djangoAdminRedirects(): Redirects {
+  const origin =
+    originFromUrl(process.env.NEXT_PUBLIC_G5_URL) || originFromUrl(process.env.NEXT_PUBLIC_API_URL);
+  if (!origin || origin === originFromUrl(process.env.NEXT_PUBLIC_APP_URL)) return [];
+  return [
+    { source: '/admin', destination: `${origin}/admin/`, permanent: false },
+    { source: '/admin/:path+', destination: `${origin}/admin/:path+/`, permanent: false },
+  ];
+}
+
 function configuredG5ImagePattern(): { protocol: 'http' | 'https'; hostname: string; port: string; pathname: string } | undefined {
   const value = process.env.NEXT_PUBLIC_G5_URL?.trim();
   if (!value) return undefined;
@@ -123,8 +137,8 @@ const pgFrameSources = [
   'https://*.nicepay.co.kr',
 ].join(' ');
 const pgScriptSources = pgFrameSources;
-const postcodeScriptSources = ['https://t1.daumcdn.net', 'http://t1.daumcdn.net'].join(' ');
-const postcodeImageSources = ['https://t1.daumcdn.net', 'http://t1.daumcdn.net', 'https://t1.kakaocdn.net'].join(' ');
+const postcodeScriptSources = 'https://t1.kakaocdn.net';
+const postcodeImageSources = 'https://t1.kakaocdn.net';
 const postcodeFrameSources = ['https://postcode.map.daum.net', 'https://postcode.map.kakao.com'].join(' ');
 const apiConnectSources = [
   originFromUrl(process.env.NEXT_PUBLIC_API_URL),
@@ -270,6 +284,7 @@ const serverRuntimeConfig: NextConfig = STATIC_EXPORT
       },
       async redirects() {
         return [
+          ...djangoAdminRedirects(),
           ...(await youngCartServerRedirects()),
           {
             source: `/boards/${boardsRouteSegment}/rss`,
@@ -436,6 +451,9 @@ const nextConfig: NextConfig = {
   distDir: process.env.G5_NEXT_DIST_DIR?.trim() || '.next',
   ...(STATIC_EXPORT ? { output: 'export' as const } : {}),
   generateBuildId: async () => process.env.G5_NEXT_BUILD_ID || 'g5-nextjs25-static',
+  // `next dev` blocks dev resources (HMR, RSC) for any host but localhost; the local Django
+  // links and docs use 127.0.0.1:3000, so allow it. Ignored by `next build`.
+  allowedDevOrigins: ['127.0.0.1'],
   trailingSlash: false,
   images: {
     unoptimized: STATIC_EXPORT,
