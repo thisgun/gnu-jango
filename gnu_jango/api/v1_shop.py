@@ -95,6 +95,7 @@ from gnu_jango.utils.lib import get_client_ip
 from .response import api_error, api_response
 from .search import any_icontains, apply_text_search
 from .shop_search import search_products
+from .shop_checkout import checkout_submission
 from .shop_common import (
     fit_to_columns,
     on_sale_products,
@@ -122,7 +123,6 @@ from .shop_common import (
     guest_order_password_hash,
     guest_order_password_matches,
     guest_order_password_needs_upgrade,
-    next_coupon_log_id,
     normalize_hp,
     normalize_order_status,
     order_cancel_state,
@@ -733,15 +733,18 @@ def create_order_from_request(request, data, *, order_id=None, force_status=None
         client_ip=get_client_ip(request),
         guest_password=guest_password,
     )
+    return order, selected_ct_ids
+
+
+def consume_order_cart(request, order, selected_ct_ids):
     remaining_items = [item for item in cart_items(request) if str(item.get("ct_id")) not in selected_ct_ids]
     save_cart_items(request, remaining_items)
-    if not user:
+    if order.user_id is None:
         guest_order_ids = list(request.session.get("g5_guest_order_ids", []))
         if order.od_id not in guest_order_ids:
             guest_order_ids.append(order.od_id)
         request.session["g5_guest_order_ids"] = guest_order_ids[-20:]
         request.session.modified = True
-    return order
 
 
 def create_order_from_lines(user, lines, data, *, order_id=None, force_status=None, client_ip=None,
@@ -1055,8 +1058,15 @@ def create_order_from_lines(user, lines, data, *, order_id=None, force_status=No
             )
 
         for coupon, discount in coupon_entries:
+            if coupon.cp_all_members:
+                # Lock before inserting the usage row, so concurrent buyers of the same coupon
+                # do not have to upgrade a foreign-key lock on that coupon.
+                ShopCoupon.objects.select_for_update().get(pk=coupon.pk)
+                if ShopCouponLog.objects.filter(coupon=coupon, user=user).exists():
+                    raise StockAdjustmentError("Coupon was already used.", code="coupon_already_used")
+            elif mark_coupons_used and not ShopCoupon.objects.filter(pk=coupon.pk, cp_used="").update(cp_used="1"):
+                raise StockAdjustmentError("Coupon was already used.", code="coupon_already_used")
             ShopCouponLog.objects.create(
-                cl_id=next_coupon_log_id(),
                 coupon=coupon,
                 cp_id=coupon.cp_id,
                 user=user if user and user.is_authenticated else None,
@@ -1066,13 +1076,6 @@ def create_order_from_lines(user, lines, data, *, order_id=None, force_status=No
                 cp_price=discount,
                 cl_datetime=timezone.now(),
             )
-            if coupon.cp_all_members:
-                # one use per member: the coupon row is locked so two orders cannot both pass
-                ShopCoupon.objects.select_for_update().filter(pk=coupon.pk).first()
-                if ShopCouponLog.objects.filter(coupon=coupon, user=user).exclude(order=order).exists():
-                    raise StockAdjustmentError("Coupon was already used.", code="coupon_already_used")
-            elif mark_coupons_used and not ShopCoupon.objects.filter(pk=coupon.pk, cp_used="").update(cp_used="1"):
-                raise StockAdjustmentError("Coupon was already used.", code="coupon_already_used")
 
         if user and point_use > 0:
             if not change_member_point(user, -point_use, f"주문번호 {order.od_id} 결제", "@order", order.od_id):
@@ -1563,6 +1566,7 @@ class GuestOrderThrottle(SimpleRateThrottle):
 @authentication_classes([JWTAuthentication, BasicAuthentication])
 @parser_classes([JSONParser, FormParser])
 @throttle_classes([GuestOrderThrottle])
+@checkout_submission()
 def orders_view(request):
     if request.method == "GET":
         user = current_user(request)
@@ -1581,9 +1585,10 @@ def orders_view(request):
         return api_response(data=[order_payload(order, bank_accounts=bank_accounts) for order in page], meta=meta)
 
     try:
-        order = create_order_from_request(request, request_data(request))
+        order, selected_ct_ids = create_order_from_request(request, request_data(request))
     except StockAdjustmentError as exc:
         return api_error(str(exc), status=drf_status.HTTP_400_BAD_REQUEST, code=exc.code, details=exc.details)
+    consume_order_cart(request, order, selected_ct_ids)
     # youngcart orderformupdate.php ordermail1/2: a bank-deposit order is complete once it is saved
     queue_order_placed_mails(order)
     queue_order_placed_sms(order)
@@ -1860,6 +1865,7 @@ def _nicepay_method_code(settle_case):
 @api_view(["POST"])
 @permission_classes([AllowAny])
 @authentication_classes([JWTAuthentication, BasicAuthentication])
+@checkout_submission(payment=True)
 def payment_prepare_view(request):
     data = request_data(request)
     settle_case = str(data.get("od_settle_case") or data.get("payment_method") or "bank").strip()
@@ -1947,7 +1953,7 @@ def payment_prepare_view(request):
         )
     order_id = generate_numeric_order_id()
     try:
-        order = create_order_from_request(request, data, order_id=order_id, force_status="order")
+        order, selected_ct_ids = create_order_from_request(request, data, order_id=order_id, force_status="order")
     except StockAdjustmentError as exc:
         return api_error(str(exc), status=drf_status.HTTP_400_BAD_REQUEST, code=exc.code, details=exc.details)
     amount = order.od_receipt_price
@@ -1973,11 +1979,13 @@ def payment_prepare_view(request):
                 order, _nicepay_method_code(settle_case), request=request
             )
         except NicepayConfigError as exc:
+            transaction.set_rollback(True)
             return api_error(
                 str(exc),
                 status=drf_status.HTTP_503_SERVICE_UNAVAILABLE,
                 code="nicepay_payment_unconfigured",
             )
+    consume_order_cart(request, order, selected_ct_ids)
     return api_response(
         data={
             "order_id": order.od_id,

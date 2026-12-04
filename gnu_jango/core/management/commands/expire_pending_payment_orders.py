@@ -5,13 +5,14 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
+from gnu_jango.api.shop_checkout import CHECKOUT_REPLAY_AGE
 from gnu_jango.api.v1_shop import (
     CANCELLED_STATUSES,
     ORDER_STATUS_ORDERED,
     cancel_order_and_refund_benefits,
     settle_case_is_bank,
 )
-from gnu_jango.shop.models import ShopOrder
+from gnu_jango.shop.models import ShopCheckoutRequest, ShopOrder
 
 DEFAULT_GRACE_MINUTES = 120
 
@@ -67,6 +68,12 @@ class Command(BaseCommand):
                 cancel_order_and_refund_benefits(locked, "결제가 완료되지 않아 자동 취소되었습니다.")
             summary["cancelled"] += 1
             self._sample(summary, order, "cancelled")
+
+        if options["apply"]:
+            # Keep the key so an old retry cannot create a new order, but release the response data.
+            ShopCheckoutRequest.objects.filter(created_at__lt=timezone.now() - CHECKOUT_REPLAY_AGE).exclude(
+                sealed_response="",
+            ).update(sealed_response="")
 
         if options["json"]:
             self.stdout.write(json.dumps(summary, ensure_ascii=False, indent=2))

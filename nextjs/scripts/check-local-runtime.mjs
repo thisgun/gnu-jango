@@ -504,7 +504,7 @@ expectHeaderIncludes(appResponse.headers, 'content-security-policy', [
   "script-src 'self'",
   "'unsafe-inline'",
   "https:",
-  "http://t1.daumcdn.net",
+  "https://t1.kakaocdn.net",
   "object-src 'none'",
   "frame-ancestors 'none'",
 ]);
