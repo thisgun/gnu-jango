@@ -67,6 +67,20 @@ function originFromUrl(value?: string): string {
   }
 }
 
+type Redirects = Awaited<ReturnType<NonNullable<NextConfig['redirects']>>>;
+
+// The admin is Django's, not a Next.js page, and the theme links to it on its own origin (/admin/).
+// Send it to the public Django host; skip it when that host is unknown or is this server (a loop).
+function djangoAdminRedirects(): Redirects {
+  const origin =
+    originFromUrl(process.env.NEXT_PUBLIC_G5_URL) || originFromUrl(process.env.NEXT_PUBLIC_API_URL);
+  if (!origin || origin === originFromUrl(process.env.NEXT_PUBLIC_APP_URL)) return [];
+  return [
+    { source: '/admin', destination: `${origin}/admin/`, permanent: false },
+    { source: '/admin/:path+', destination: `${origin}/admin/:path+/`, permanent: false },
+  ];
+}
+
 function configuredG5ImagePattern(): { protocol: 'http' | 'https'; hostname: string; port: string; pathname: string } | undefined {
   const value = process.env.NEXT_PUBLIC_G5_URL?.trim();
   if (!value) return undefined;
@@ -270,6 +284,7 @@ const serverRuntimeConfig: NextConfig = STATIC_EXPORT
       },
       async redirects() {
         return [
+          ...djangoAdminRedirects(),
           ...(await youngCartServerRedirects()),
           {
             source: `/boards/${boardsRouteSegment}/rss`,

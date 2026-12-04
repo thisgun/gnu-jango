@@ -108,6 +108,8 @@ jobs:
         run: npm run typecheck
       - name: Lint
         run: npm run lint
+      - name: Server-mode redirects (/admin to Django)
+        run: npm run check:server-redirects
       - name: Payment return tests
         run: npm run test:payment:return
       - name: Install browser for notification recovery tests
