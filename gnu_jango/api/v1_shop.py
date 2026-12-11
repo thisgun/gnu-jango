@@ -49,12 +49,14 @@ from gnu_jango.shop.models import (
     ShopOrder,
     ShopOrderData,
     ShopOrderItem,
+    ShopPaymentAttempt,
     ShopProduct,
     ShopStockNotification,
 )
 from gnu_jango.shop.cash_receipts import customer_payload as cash_receipt_payload, schedule_close_settlement
 from gnu_jango.shop.coupon_dates import coupon_end_date
 from gnu_jango.shop.inventory import StockAdjustmentError, cancel_order_with_stock_restore, reserve_product_stock
+from gnu_jango.shop.order_flow import paid_amount
 from gnu_jango.shop.order_hooks import order_placed, order_status_changed
 from gnu_jango.shop.delivery import delivery_inquiry
 from gnu_jango.shop.delivery_tracking import tracking_payload
@@ -95,6 +97,7 @@ from gnu_jango.utils.lib import get_client_ip
 from .response import api_error, api_response
 from .search import any_icontains, apply_text_search
 from .shop_search import search_products
+from .shop_checkout import checkout_submission
 from .shop_common import (
     fit_to_columns,
     on_sale_products,
@@ -122,7 +125,6 @@ from .shop_common import (
     guest_order_password_hash,
     guest_order_password_matches,
     guest_order_password_needs_upgrade,
-    next_coupon_log_id,
     normalize_hp,
     normalize_order_status,
     order_cancel_state,
@@ -187,13 +189,12 @@ from .shop_reviews import (
 from .shop_nicepay import (
     NICEPAY_SCRIPT_URL,
     NicepayConfigError,
-    cancel_pending_nicepay_vbank,
     confirm_nicepay_payment,
     create_nicepay_attempt,
     recover_stale_nicepay_attempts,
 )
 from .shop_payments import (
-    cancel_pending_toss_vbank,
+    cancel_pending_vbank,
     checkout_payment_methods,
     configured_payment_provider,
     confirm_adapter_payment,
@@ -592,7 +593,9 @@ def order_payload(order, *, detail=False, bank_accounts=None):
         - send_coupon
         - order.od_cancel_price,
     )
-    receipt_total = order.od_receipt_price + order.od_receipt_point
+    # an online payment the PG has not completed keeps the amount to pay in od_receipt_price
+    receipt_price = paid_amount(order)
+    receipt_total = receipt_price + order.od_receipt_point
     receipt_url = ""
     if order.od_tno and str(order.od_pg or "").lower() == "toss":
         receipt_url = f"https://dashboard.tosspayments.com/receipt/redirection?transactionId={order.od_tno}"
@@ -633,7 +636,7 @@ def order_payload(order, *, detail=False, bank_accounts=None):
         "od_cart_price": order.od_cart_price,
         "od_send_cost": order.od_send_cost,
         "od_send_cost2": order.od_send_cost2,
-        "od_receipt_price": order.od_receipt_price,
+        "od_receipt_price": receipt_price,
         "od_cancel_price": order.od_cancel_price,
         "od_refund_price": order.od_refund_price,
         "od_receipt_point": order.od_receipt_point,
@@ -733,15 +736,18 @@ def create_order_from_request(request, data, *, order_id=None, force_status=None
         client_ip=get_client_ip(request),
         guest_password=guest_password,
     )
+    return order, selected_ct_ids
+
+
+def consume_order_cart(request, order, selected_ct_ids):
     remaining_items = [item for item in cart_items(request) if str(item.get("ct_id")) not in selected_ct_ids]
     save_cart_items(request, remaining_items)
-    if not user:
+    if order.user_id is None:
         guest_order_ids = list(request.session.get("g5_guest_order_ids", []))
         if order.od_id not in guest_order_ids:
             guest_order_ids.append(order.od_id)
         request.session["g5_guest_order_ids"] = guest_order_ids[-20:]
         request.session.modified = True
-    return order
 
 
 def create_order_from_lines(user, lines, data, *, order_id=None, force_status=None, client_ip=None,
@@ -1055,8 +1061,15 @@ def create_order_from_lines(user, lines, data, *, order_id=None, force_status=No
             )
 
         for coupon, discount in coupon_entries:
+            if coupon.cp_all_members:
+                # Lock before inserting the usage row, so concurrent buyers of the same coupon
+                # do not have to upgrade a foreign-key lock on that coupon.
+                ShopCoupon.objects.select_for_update().get(pk=coupon.pk)
+                if ShopCouponLog.objects.filter(coupon=coupon, user=user).exists():
+                    raise StockAdjustmentError("Coupon was already used.", code="coupon_already_used")
+            elif mark_coupons_used and not ShopCoupon.objects.filter(pk=coupon.pk, cp_used="").update(cp_used="1"):
+                raise StockAdjustmentError("Coupon was already used.", code="coupon_already_used")
             ShopCouponLog.objects.create(
-                cl_id=next_coupon_log_id(),
                 coupon=coupon,
                 cp_id=coupon.cp_id,
                 user=user if user and user.is_authenticated else None,
@@ -1066,13 +1079,6 @@ def create_order_from_lines(user, lines, data, *, order_id=None, force_status=No
                 cp_price=discount,
                 cl_datetime=timezone.now(),
             )
-            if coupon.cp_all_members:
-                # one use per member: the coupon row is locked so two orders cannot both pass
-                ShopCoupon.objects.select_for_update().filter(pk=coupon.pk).first()
-                if ShopCouponLog.objects.filter(coupon=coupon, user=user).exclude(order=order).exists():
-                    raise StockAdjustmentError("Coupon was already used.", code="coupon_already_used")
-            elif mark_coupons_used and not ShopCoupon.objects.filter(pk=coupon.pk, cp_used="").update(cp_used="1"):
-                raise StockAdjustmentError("Coupon was already used.", code="coupon_already_used")
 
         if user and point_use > 0:
             if not change_member_point(user, -point_use, f"주문번호 {order.od_id} 결제", "@order", order.od_id):
@@ -1563,6 +1569,7 @@ class GuestOrderThrottle(SimpleRateThrottle):
 @authentication_classes([JWTAuthentication, BasicAuthentication])
 @parser_classes([JSONParser, FormParser])
 @throttle_classes([GuestOrderThrottle])
+@checkout_submission()
 def orders_view(request):
     if request.method == "GET":
         user = current_user(request)
@@ -1581,9 +1588,10 @@ def orders_view(request):
         return api_response(data=[order_payload(order, bank_accounts=bank_accounts) for order in page], meta=meta)
 
     try:
-        order = create_order_from_request(request, request_data(request))
+        order, selected_ct_ids = create_order_from_request(request, request_data(request))
     except StockAdjustmentError as exc:
         return api_error(str(exc), status=drf_status.HTTP_400_BAD_REQUEST, code=exc.code, details=exc.details)
+    consume_order_cart(request, order, selected_ct_ids)
     # youngcart orderformupdate.php ordermail1/2: a bank-deposit order is complete once it is saved
     queue_order_placed_mails(order)
     queue_order_placed_sms(order)
@@ -1618,9 +1626,6 @@ def order_detail_view(request, od_id):
         if not can_cancel:
             return api_error(reason or "Order cannot be cancelled.", status=drf_status.HTTP_400_BAD_REQUEST, code="order_cancel_blocked")
         data = request_data(request)
-        toss_cancel_error = cancel_pending_toss_vbank(order, str(data.get("reason") or "cancelled"))
-        if toss_cancel_error:
-            return toss_cancel_error
         order, _, cancel_error = cancel_shop_order_locally(order.pk, str(data.get("reason") or "cancelled"))
         if cancel_error:
             return cancel_error
@@ -1719,11 +1724,24 @@ def cancel_shop_order_locally(order_id, reason):
                 status=drf_status.HTTP_400_BAD_REQUEST,
                 code="order_cancel_blocked",
             )
+        vbank_error = cancel_pending_vbank(order, reason)
+        if vbank_error:
+            return None, 0, vbank_error
         order, restored_count = cancel_order_and_refund_benefits(order, reason)
-        if settle_case_is_vbank(order.od_settle_case):
-            order.od_vbank_status = "CANCELED"
-            order.save(update_fields=["od_vbank_status"])
+        close_cancelled_order_payment(order)
         return order, restored_count, None
+
+
+def close_cancelled_order_payment(order):
+    """After an unpaid order is cancelled: its virtual account is closed and no NICEPAY attempt
+    waits for it any more (the recovery job would keep looking it up)."""
+    if settle_case_is_vbank(order.od_settle_case):
+        order.od_vbank_status = "CANCELED"
+        order.save(update_fields=["od_vbank_status"])
+    if str(order.od_pg or "").strip().lower() == "nicepay":
+        ShopPaymentAttempt.objects.filter(
+            order=order, provider="nicepay", state__in={"prepared", "authenticated", "pending_deposit"}
+        ).update(state="canceled")
 
 
 def restore_order_cart_snapshot(request, order):
@@ -1860,6 +1878,7 @@ def _nicepay_method_code(settle_case):
 @api_view(["POST"])
 @permission_classes([AllowAny])
 @authentication_classes([JWTAuthentication, BasicAuthentication])
+@checkout_submission(payment=True)
 def payment_prepare_view(request):
     data = request_data(request)
     settle_case = str(data.get("od_settle_case") or data.get("payment_method") or "bank").strip()
@@ -1947,7 +1966,7 @@ def payment_prepare_view(request):
         )
     order_id = generate_numeric_order_id()
     try:
-        order = create_order_from_request(request, data, order_id=order_id, force_status="order")
+        order, selected_ct_ids = create_order_from_request(request, data, order_id=order_id, force_status="order")
     except StockAdjustmentError as exc:
         return api_error(str(exc), status=drf_status.HTTP_400_BAD_REQUEST, code=exc.code, details=exc.details)
     amount = order.od_receipt_price
@@ -1973,16 +1992,22 @@ def payment_prepare_view(request):
                 order, _nicepay_method_code(settle_case), request=request
             )
         except NicepayConfigError as exc:
+            transaction.set_rollback(True)
             return api_error(
                 str(exc),
                 status=drf_status.HTTP_503_SERVICE_UNAVAILABLE,
                 code="nicepay_payment_unconfigured",
             )
+    consume_order_cart(request, order, selected_ct_ids)
     return api_response(
         data={
             "order_id": order.od_id,
             "uid": order.uid,
-            "order_name": str(data.get("order_name") or "Shop order"),
+            "order_name": (
+                fit_goods_name(data["order_name"], pg_service)
+                if data.get("order_name")
+                else order_goods_name(order, pg_service)
+            ),
             "amount": amount,
             # 복합과세 결제 (de_tax_flag_use): the checkout sends comm_free_mny as taxFreeAmount
             "tax_flag": tax_flag,
@@ -2016,6 +2041,39 @@ def payment_prepare_view(request):
     )
 
 
+def order_goods_name(order, pg_service):
+    """youngcart orderform.sub.php: the first product's name, with " 외 N건" for the other products,
+    without the characters youngcart strips for the PG form."""
+    names = {}
+    for it_id, it_name in order.items.order_by("pk").values_list("it_id", "it_name"):
+        names.setdefault(it_id, re.sub(r"['\"|,&;]", "", it_name))
+    first = next(iter(names.values()), "")
+    return fit_goods_name(first, pg_service, suffix=f" 외 {len(names) - 1}건" if len(names) > 1 else "")
+
+
+def _euc_kr_size(char):
+    # NICEPAY's form is sent in EUC-KR; the browser sends a character outside it as &#NNNN;
+    return len(char.encode("cp949", "xmlcharrefreplace"))
+
+
+# NICEPAY GoodsName: 40 bytes (developers.nicepay.co.kr, 요청 파라미터); Toss orderName: 100 characters
+GOODS_NAME_LIMITS = {"nicepay": (40, _euc_kr_size)}
+DEFAULT_GOODS_NAME_LIMIT = (100, len)
+
+
+def fit_goods_name(name, pg_service, *, suffix=""):
+    """``name`` + ``suffix`` cut to what the PG accepts, whole characters only; the suffix stays."""
+    limit, size = GOODS_NAME_LIMITS.get(pg_service, DEFAULT_GOODS_NAME_LIMIT)
+    room = limit - sum(size(char) for char in suffix)
+    kept = []
+    for char in str(name or ""):
+        room -= size(char)
+        if room < 0:
+            break
+        kept.append(char)
+    return "".join(kept).rstrip() + suffix
+
+
 @api_view(["POST"])
 @permission_classes([AllowAny])
 @authentication_classes([JWTAuthentication, BasicAuthentication])
@@ -2043,21 +2101,9 @@ def payment_cancel_view(request):
     if not can_cancel:
         return api_error(reason or "Order cannot be cancelled.", status=drf_status.HTTP_400_BAD_REQUEST, code="order_cancel_blocked")
     cancel_reason = str(data.get("reason") or "payment cancelled")
-    toss_cancel_error = cancel_pending_toss_vbank(order, cancel_reason)
-    if toss_cancel_error:
-        return toss_cancel_error
-    nicepay_cancel_error = cancel_pending_nicepay_vbank(order, cancel_reason)
-    if nicepay_cancel_error:
-        return nicepay_cancel_error
     order, _, cancel_error = cancel_shop_order_locally(order.pk, cancel_reason)
     if cancel_error:
         return cancel_error
-    if str(order.od_pg or "").strip().lower() == "nicepay":
-        from gnu_jango.shop.models import ShopPaymentAttempt
-
-        ShopPaymentAttempt.objects.filter(
-            order=order, provider="nicepay", state__in={"prepared", "authenticated"}
-        ).update(state="canceled")
     restored_rows = restore_order_cart_snapshot(request, order)
     return api_response(data={"order_id": order.od_id, "uid": order.uid, "status": order.od_status, "restored_rows": restored_rows})
 

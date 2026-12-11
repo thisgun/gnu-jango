@@ -11,6 +11,8 @@ from django.utils.translation import gettext_lazy as _
 from django.core.validators import FileExtensionValidator, MaxValueValidator
 from simple_history.models import HistoricalRecords
 
+from .order_statuses import STATUS_ORDERED, canonical_status
+
 
 # youngcart 완료: the status whose lines earn their purchase point (ct_complete_time is its clock).
 ORDER_ITEM_STATUS_COMPLETED = "완료"
@@ -687,7 +689,7 @@ class ShopCoupon(models.Model):
 
 
 class ShopCouponLog(models.Model):
-    cl_id = models.BigIntegerField(primary_key=True)
+    cl_id = models.BigAutoField(primary_key=True)
     coupon = models.ForeignKey(
         ShopCoupon,
         to_field="cp_id",
@@ -891,7 +893,7 @@ class ShopOrderItem(models.Model):
     ct_point_use = models.BooleanField(default=False)
     ct_complete_time = models.DateTimeField(null=True, blank=True)
     ct_option = models.CharField(max_length=255, blank=True, default="")
-    ct_status = models.CharField(max_length=50, default="order")
+    ct_status = models.CharField(max_length=50, default=STATUS_ORDERED)
     io_type = models.PositiveSmallIntegerField(default=0)
     io_price = models.IntegerField(default=0)
     ct_notax = models.PositiveSmallIntegerField(default=0)
@@ -924,11 +926,21 @@ class ShopOrderItem(models.Model):
 
     def save(self, *args, **kwargs):
         update_fields = kwargs.get("update_fields")
-        if self.sync_complete_time() and update_fields is not None and "ct_status" in update_fields:
-            kwargs["update_fields"] = {*update_fields, "ct_complete_time"}
+        if update_fields is None or "ct_status" in update_fields:
+            self.ct_status = canonical_status(self.ct_status)
+            if self.sync_complete_time() and update_fields is not None:
+                kwargs["update_fields"] = {*update_fields, "ct_complete_time"}
         super().save(*args, **kwargs)
 
     history = HistoricalRecords()
+
+
+class ShopCheckoutRequest(models.Model):
+    key = models.CharField(max_length=64, primary_key=True)
+    request_digest = models.CharField(max_length=64)
+    order = models.ForeignKey(ShopOrder, on_delete=models.CASCADE)
+    sealed_response = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
 
 class ShopOrderData(models.Model):
@@ -984,6 +996,10 @@ class ShopPaymentAttempt(models.Model):
         ("superseded", "다른 결제 시도로 대체됨"),
         ("failed", "실패"),
         ("canceled", "취소됨"),
+        # NICEPAY would not close the account after its deadline; the shop cancelled the order itself
+        ("expired", "기한 만료로 쇼핑몰에서 취소"),
+        # a deposit NICEPAY confirmed for an order already cancelled: refund it by hand
+        ("late_deposit", "취소 후 입금됨 · 환불 필요"),
     )
 
     order = models.ForeignKey(
@@ -1010,6 +1026,9 @@ class ShopPaymentAttempt(models.Model):
     last_error = models.TextField(blank=True, default="")
     recovery_attempts = models.PositiveSmallIntegerField(default=0)
     last_checked_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    # NICEPAY refused to close this virtual account past its deadline: the expiry job stops asking
+    # until a day after the deadline, when the shop may expire the order itself
+    close_refused_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(default=timezone.now)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -1424,6 +1443,10 @@ class ShopQA(models.Model):
     iq_email = models.EmailField(blank=True, default="")
     iq_hp = models.CharField(max_length=50, blank=True, default="")
     iq_time = models.DateTimeField(default=timezone.now)
+    # the source row of an imported product question (g5_shop_item_qa.iq_id) or 1:1 inquiry
+    # (g5_qa_content.qa_id): two id spaces, so neither is the pk
+    legacy_iq_id = models.PositiveIntegerField(null=True, blank=True, unique=True, editable=False)
+    legacy_qa_id = models.PositiveIntegerField(null=True, blank=True, unique=True, editable=False)
 
     class Meta:
         ordering = ["-iq_time", "-pk"]

@@ -233,23 +233,35 @@ def _without_links(content):
     return text.rstrip()
 
 
+def _save_chapter_content(post, content, *, touch=False):
+    # Guard every write against an intervening admin edit. Use save() so both search indexes
+    # see the change even if the later full rebuild fails.
+    current = Post.objects.select_for_update().filter(pk=post.pk, wr_content=post.wr_content).first()
+    if current is None:
+        return False
+    current.wr_content = content
+    fields = ["wr_content"]
+    if touch:
+        current.wr_last = timezone.now()
+        fields.append("wr_last")
+    current.save(update_fields=fields)
+    return True
+
+
 def _update_unedited(post, report):
     """Bring an untouched sample chapter up to the current sample text; leave an edited one alone."""
     body = _chapter_body(post.wr_subject)
     content = post.wr_content or ""
-    # Each write applies only if the text is still what was read: an admin saving the chapter
-    # meanwhile wins, and the chapter is reported as kept.
-    unchanged = Post.objects.filter(pk=post.pk, wr_content=post.wr_content)
     if is_unedited(content):
         if _without_links(content) == body.rstrip():
             return
         # The see-also blocks are added back (and the chapter signed again) by _add_links.
-        if unchanged.update(wr_content=sign(body), wr_last=timezone.now()):
+        if _save_chapter_content(post, sign(body), touch=True):
             report["updated"] += 1
             return
     elif _split_signature(content)[1] is None and _without_links(content) == body.rstrip():
         # Made before chapters were signed and still the current sample text: sign it, change nothing.
-        if unchanged.update(wr_content=sign(content)):
+        if _save_chapter_content(post, sign(content)):
             report["signed"] += 1
             return
     report["kept"].append(post.wr_subject)
@@ -321,7 +333,7 @@ def _board(group, order, book):
     return board
 
 
-def _chapters(board, book, created_at, report, *, refresh=False, refresh_titles=frozenset(), update_unedited=False):
+def _chapters(board, book, created_at, report, *, refresh, refresh_titles, update_unedited, restore_missing):
     existing_posts = list(Post.objects.filter(board=board))
     chapters = [(part, title) for part, titles in book.parts for title in titles]
     sample_titles = {title for _part, title in chapters}
@@ -332,16 +344,22 @@ def _chapters(board, book, created_at, report, *, refresh=False, refresh_titles=
         # --refresh rewrites every chapter that carries a sample title (an operator's explicit choice,
         # e.g. to fix a factual error in already deployed sample text); other chapters stay untouched.
         # refresh_titles does the same for the named chapters only.
-        stale = LEGACY_SAMPLE_MARKER in (post.wr_content or "")
+        if post.wr_subject not in sample_titles:
+            continue
+        stale = not update_unedited and LEGACY_SAMPLE_MARKER in (post.wr_content or "")
         rewrite = refresh or post.wr_subject in refresh_titles
-        if stale or (rewrite and post.wr_subject in sample_titles):
+        if stale or rewrite:
             body = sign(_chapter_body(post.wr_subject))
             if post.wr_content != body:
-                post.wr_content = body
-                post.save(update_fields=("wr_content",))
-                report["updated"] += 1
-        elif update_unedited and post.wr_subject in sample_titles:
+                if _save_chapter_content(post, body, touch=True):
+                    report["updated"] += 1
+                else:
+                    report["kept"].append(post.wr_subject)
+        elif update_unedited:
             _update_unedited(post, report)
+
+    if not restore_missing:
+        return
 
     # A new post gets the smallest wr_num so that the newest comes first on a board list. A book is
     # read from its first chapter, so the chapters are written last to first.
@@ -372,20 +390,24 @@ def _chapters(board, book, created_at, report, *, refresh=False, refresh_titles=
     report["created"] += len(missing)
 
 
-def _add_links():
+def _add_links(*, unedited_only):
     """Point key existing chapters at the newer books (audit, commerce, plugins) without replacing their content."""
     added = 0
     for titles, link_html, marker in LINK_BLOCKS:
-        posts = Post.objects.filter(board__bo_table__in=_book_table_names(), wr_subject__in=titles)
+        posts = Post.objects.filter(
+            board__group__gr_id=GROUP_ID, board__bo_table__in=_book_table_names(), wr_subject__in=titles
+        )
         for post in posts:
             content = post.wr_content or ""
             if marker in content:
                 continue
+            unedited = is_unedited(content)
+            if unedited_only and not unedited:
+                continue
             linked = _unsigned(content) + _link_block(link_html, marker)
             # An untouched chapter stays recognisable as one after the block is added.
-            post.wr_content = sign(linked) if is_unedited(content) else linked
-            post.save(update_fields=("wr_content",))
-            added += 1
+            if _save_chapter_content(post, sign(linked) if unedited else linked):
+                added += 1
     return added
 
 
@@ -397,27 +419,37 @@ def _clear_config_cache():
 
 @transaction.atomic
 @suppress_notification_events()
-def ensure_samples(*, stable_dates=False, refresh=False, refresh_titles=(), update_unedited=False):
+def ensure_samples(*, stable_dates=False, refresh=False, refresh_titles=(), update_unedited=False, restore_missing=None):
     """Create the sample manual (or complete it) and point the theme at it. Safe to run again.
 
     A rerun keeps board settings and the chosen docs group; refresh=True also rewrites the bodies of
     chapters that carry a sample title, and refresh_titles rewrites only the sample chapters it names.
     update_unedited=True rewrites only the sample chapters nobody edited (their signature still
-    matches) and lists the others in chapters_kept."""
+    matches) and lists the others in chapters_kept. In that mode, missing content is only restored
+    by explicit request."""
     refresh_titles = frozenset(refresh_titles)
     unknown = refresh_titles - _sample_titles()
     if unknown:
         raise HandbookSampleError(f"Not a sample chapter title: {', '.join(sorted(unknown))}")
-    group = _group()
-    _check_tables_are_free(group)
+    if restore_missing is None:
+        restore_missing = not update_unedited
+    group = _group() if restore_missing else Group.objects.filter(gr_id=GROUP_ID).first()
+    if restore_missing:
+        _check_tables_are_free(group)
     now = (
         datetime(2026, 10, 1, 12, 0, tzinfo=datetime_timezone.utc)
         if stable_dates
         else timezone.now()
     )
     report = {"created": 0, "updated": 0, "signed": 0, "kept": []}
+    books = 0
     for order, book in enumerate(BOOKS, start=1):
-        board = _board(group, order, book)
+        board = _board(group, order, book) if restore_missing else (
+            Board.objects.filter(group=group, bo_table=book.table).first() if group else None
+        )
+        if board is None:
+            continue
+        books += 1
         _chapters(
             board,
             book,
@@ -426,17 +458,19 @@ def ensure_samples(*, stable_dates=False, refresh=False, refresh_titles=(), upda
             refresh=refresh,
             refresh_titles=refresh_titles,
             update_unedited=update_unedited,
+            restore_missing=restore_missing,
         )
-    links_added = _add_links()
-    docs_group, _created = Config.objects.get_or_create(name=DOCS_GROUP_KEY, defaults={"value": GROUP_ID})
-    if not (docs_group.value or "").strip():
-        # Point the theme at the samples only when no manual group was chosen yet.
-        docs_group.value = GROUP_ID
-        docs_group.save(update_fields=("value",))
-    _clear_config_cache()
+    links_added = _add_links(unedited_only=update_unedited) if books else 0
+    if restore_missing:
+        docs_group, _created = Config.objects.get_or_create(name=DOCS_GROUP_KEY, defaults={"value": GROUP_ID})
+        if not (docs_group.value or "").strip():
+            # Point the theme at the samples only when no manual group was chosen yet.
+            docs_group.value = GROUP_ID
+            docs_group.save(update_fields=("value",))
+        _clear_config_cache()
     return {
         "group": GROUP_ID,
-        "books": len(BOOKS),
+        "books": books,
         "chapters_created": report["created"],
         "chapters_updated": report["updated"],
         "chapters_signed": report["signed"],
