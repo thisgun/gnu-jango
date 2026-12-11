@@ -996,6 +996,10 @@ class ShopPaymentAttempt(models.Model):
         ("superseded", "다른 결제 시도로 대체됨"),
         ("failed", "실패"),
         ("canceled", "취소됨"),
+        # NICEPAY would not close the account after its deadline; the shop cancelled the order itself
+        ("expired", "기한 만료로 쇼핑몰에서 취소"),
+        # a deposit NICEPAY confirmed for an order already cancelled: refund it by hand
+        ("late_deposit", "취소 후 입금됨 · 환불 필요"),
     )
 
     order = models.ForeignKey(
@@ -1022,6 +1026,9 @@ class ShopPaymentAttempt(models.Model):
     last_error = models.TextField(blank=True, default="")
     recovery_attempts = models.PositiveSmallIntegerField(default=0)
     last_checked_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    # NICEPAY refused to close this virtual account past its deadline: the expiry job stops asking
+    # until a day after the deadline, when the shop may expire the order itself
+    close_refused_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(default=timezone.now)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -1436,6 +1443,10 @@ class ShopQA(models.Model):
     iq_email = models.EmailField(blank=True, default="")
     iq_hp = models.CharField(max_length=50, blank=True, default="")
     iq_time = models.DateTimeField(default=timezone.now)
+    # the source row of an imported product question (g5_shop_item_qa.iq_id) or 1:1 inquiry
+    # (g5_qa_content.qa_id): two id spaces, so neither is the pk
+    legacy_iq_id = models.PositiveIntegerField(null=True, blank=True, unique=True, editable=False)
+    legacy_qa_id = models.PositiveIntegerField(null=True, blank=True, unique=True, editable=False)
 
     class Meta:
         ordering = ["-iq_time", "-pk"]
