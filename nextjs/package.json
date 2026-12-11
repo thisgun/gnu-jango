@@ -157,7 +157,7 @@
     "react-dropzone": "^20.2.1",
     "sanitize-html": "^2.18.2",
     "swiper": "14.5.0",
-    "tailwind-merge": "^2.6.0",
+    "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },
