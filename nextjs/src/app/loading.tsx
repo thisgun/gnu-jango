@@ -75,7 +75,7 @@ export default function HomeLoading() {
             </div>
             {Array.from({ length: 8 }).map((_, index) => (
               <div key={index} className="flex min-h-[58px] items-center gap-3 border-t px-4 py-3">
-                <Skeleton className="size-2 rounded-full" />
+                <Skeleton className="size-2 animate-none rounded-full" />
                 <div className="min-w-0 flex-1 space-y-2">
                   <Skeleton className="h-4 w-full" />
                   <Skeleton className="h-3 w-2/3" />
