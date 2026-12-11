@@ -295,7 +295,7 @@ class OrderSmsTests(ShopSmsFixture, TestCase):
     def test_bank_order_api_queues_the_order_texts(self):
         self.configure(de_sms_use3="1")
         order = self.make_order()
-        with patch("gnu_jango.api.v1_shop.create_order_from_request", return_value=order), patch(
+        with patch("gnu_jango.api.v1_shop.create_order_from_request", return_value=(order, set())), patch(
             TRANSPORT, side_effect=accepted
         ) as send:
             with self.captureOnCommitCallbacks(execute=True):
@@ -421,7 +421,7 @@ class GuestOrderThrottleTests(ShopSmsFixture, TestCase):
         statuses = []
         rates = {**SimpleRateThrottle.THROTTLE_RATES, "shop-guest-order": "3/hour"}
         with patch.object(GuestOrderThrottle, "THROTTLE_RATES", rates), patch(
-            "gnu_jango.api.v1_shop.create_order_from_request", return_value=order
+            "gnu_jango.api.v1_shop.create_order_from_request", return_value=(order, set())
         ):
             for _ in range(4):
                 statuses.append(self.client.post("/api/v1/shop/orders", {}, content_type="application/json").status_code)

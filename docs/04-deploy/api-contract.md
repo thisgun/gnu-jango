@@ -37,6 +37,10 @@ v1 API의 응답 모양을 OpenAPI 스키마로 고정하고, 그 스키마에�
 
 나머지 API는 아직 응답 모양이 없어 생성 타입에서 `never`가 됩니다. 하나씩 늘려 갑니다.
 
+## 주문 재시도
+
+`POST /api/v1/shop/orders`와 `POST /api/v1/shop/payment/prepare`는 선택 헤더 `Idempotency-Key`를 받습니다. 클라이언트는 주문 시도마다 무작위 키를 만들고, 응답을 받지 못해 같은 본문으로 재시도할 때 그 키를 다시 보냅니다. 키는 회원 계정 또는 비회원 세션과 엔드포인트에 묶입니다. 성공한 요청은 같은 키와 본문으로 재시도하면 기존 주문 응답을 반환합니다. 같은 키에 다른 본문을 보내거나, 다시 결제할 수 없는 주문의 결제 준비를 요청하면 `409`가 반환됩니다. 응답 재사용 기간은 최대 하루입니다.
+
 ## API를 바꾸거나 새로 선언할 때
 
 1. `gnu_jango/api/contracts/`의 serializer를 실제 dict에 맞게 고치고(새 API면 `@extend_schema` 추가), `test_api_contract*.py`에 계약 테스트와 `CONTRACT_OPERATIONS` 항목을 추가합니다.

@@ -21,8 +21,8 @@ GNU Jango는 그누보드5·영카트의 게시판, 회원, 쇼핑몰 기능을 
 
 | 구분 | 구성 |
 |---|---|
-| 백엔드 | Python 3.12 (`.python-version`, CI와 Docker 기준), Django 6.1.2, Django REST Framework |
-| 프런트엔드 | Next.js 16.3.8, React 19.2.7 (`nextjs/`) |
+| 백엔드 | Python 3.12 (`.python-version`, CI와 Docker 기준), Django 6.1.3, Django REST Framework |
+| 프런트엔드 | Next.js 16.4.6, React 19.3.1 (`nextjs/`) |
 | 관리자 | django-unfold, 테마 설정(`/admin/theme/`), 샘플 데이터(`/admin/sample-data/`) |
 | 개발 DB | SQLite |
 | 운영 배포 | Vercel + Supabase, Docker Compose 기반 VPS, 프런트엔드·API 분리형 |
@@ -110,6 +110,10 @@ python manage.py migrate_gnuboard5 --source-root "<그누보드5 설치 경로>"
 ```
 
 `<그누보드5 설치 경로>`는 `data/dbconfig.php`가 들어 있는 그누보드 폴더입니다(예: Windows XAMPP는 `C:\xampp\htdocs\gnuboard5`, Linux는 `/var/www/gnuboard5`). 실제 DB에 적용하기 전에 대상 DB를 백업하고, 점검 모드 출력으로 가져올 테이블과 행 수를 확인하세요.
+
+`--apply`는 새로 만든(`migrate`만 한) 대상 DB에 실행합니다. 리허설 뒤 이전하는 날의 최종 덤프처럼 더 새로운 덤프는 언제나 새 대상 DB에 가져오고, 리허설한 DB에 덮어 가져오지 마세요. 대상 DB에 이전 실행에서 가져온 행이 있으면 `--apply`는 아무것도 쓰지 않고 멈춥니다. 사이트를 열기 전에 같은 덤프를 한 번 더 적용할 때만 `--allow-rerun`을 붙이세요. 다시 적용하면 원본 행을 한 번 더 쓰므로 회원의 비밀번호·차단 상태·관리자 권한이 그누보드 값으로 돌아가고, 회원이 Django에서 지운 소셜 로그인 연결·스크랩·찜·추천이 되살아나며, Django에서 고치거나 추가한 행은 원본 행으로 덮일 수 있습니다. 표를 나눠 가져올 때(예: `--only member`를 먼저 실행)도 두 번째 실행부터는 `--allow-rerun`이 필요합니다. 이 버전보다 앞선 코드로 가져온 DB에는 `--allow-rerun`을 쓰지 말고 새 대상 DB에 다시 가져오세요. 상품 문의를 찾는 방식이 바뀌어 같은 문의가 한 번 더 생깁니다.
+
+원본 사이트의 열이 Django 필드보다 길게 바뀌어 있으면 PostgreSQL이 그 값을 거부하고 `--apply` 전체가 되돌려집니다. 적용 전에 `python scripts/check_migrate_gnuboard5_lengths.py --source-root "<그누보드5 설치 경로>"`로 넘칠 수 있는 필드를 확인하세요(MySQL은 읽기만 합니다).
 
 ## Next.js 프런트엔드 실행
 
@@ -275,7 +279,9 @@ python manage.py migrate
 python manage.py collectstatic --noinput
 ```
 
-샘플 매뉴얼의 새 책·장을 반영하려면 `python manage.py ensure_handbook_samples`를 실행하고, 검색에도 나오도록 이어서 `python manage.py rebuild_search_index`를 실행합니다. `ensure_handbook_samples`는 이미 있는 장의 본문을 바꾸지 않습니다. `--refresh`를 붙이면 샘플 장 제목을 가진 모든 글의 본문을 저장소 원고로 다시 쓰므로 관리자에서 고친 내용도 사라집니다. 고쳐진 문구 하나만 반영하려면 관리자에서 그 장을 직접 수정하세요. 테마 소스를 바꾼 경우에는 로컬에서 테마를 빌드하고 생성 결과 두 폴더를 함께 Git에 올려야 합니다. PythonAnywhere에서는 Next.js `npm run dev`가 아니라 Django Web 앱을 실행합니다.
+샘플 매뉴얼의 새 책·장을 추가하려면 `python manage.py ensure_handbook_samples`를 실행합니다. 이미 발행한 샘플 가운데 편집하지 않은 본문을 갱신하려면 `--update-unedited`를 사용합니다. 이 모드에서 빠진 책과 장도 추가하려면 `--restore-missing`을 지정합니다. 이어서 `python manage.py rebuild_search_index`를 실행하면 검색에도 반영됩니다. Vercel의 운영 핸드북은 GitHub Actions의 **Handbook sync**를 사용합니다. [핸드북 운영 안내](docs/04-deploy/handbook-demo.md#이미-배포한-샘플-글-고치기)
+
+테마 소스를 바꾼 경우에는 테마를 빌드하고 생성 결과 두 폴더를 함께 Git에 올립니다. PythonAnywhere는 Django Web 앱으로 테마를 제공합니다.
 
 무료 계정의 웹 앱은 한 달 뒤 멈춥니다. 만료 전에 Web 탭의 연장 버튼을 눌러야 하며, 사이트를 주기적으로 호출하는 것만으로는 연장되지 않습니다.
 

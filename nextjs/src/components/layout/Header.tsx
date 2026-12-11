@@ -260,9 +260,11 @@ export function Header({
   const menus = buildNavigationMenus(runtimeMenus, navBoards);
   const pathname = usePathname();
   const isShop = pathname === "/shop" || pathname.startsWith("/shop/");
+  const isShopHome = pathname === "/shop";
   const [searchOpen, setSearchOpen] = useState(false);
   const [headerScrolled, setHeaderScrolled] = useState(false);
   const [headerCondensed, setHeaderCondensed] = useState(false);
+  const [headerHidden, setHeaderHidden] = useState(false);
   // 쇼핑몰 설정에서 올린 상단 로고. 정적 내보내기에는 굽지 않으므로 공개 설정을 받은 뒤 바꿔 단다.
   const [shopSettings, setShopSettings] = useState<PublicSettings | null>(null);
 
@@ -282,20 +284,91 @@ export function Header({
 
   useEffect(() => {
     let frame = 0;
+    let previousY = Math.max(window.scrollY, 0);
+    let lastDirection: "up" | "down" | null = null;
+    let accumulatedDown = 0;
+    let accumulatedUp = 0;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const resetDirection = () => {
+      lastDirection = null;
+      accumulatedDown = 0;
+      accumulatedUp = 0;
+    };
+
     const updateScroll = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        setHeaderScrolled(window.scrollY > 8);
-        setHeaderCondensed(window.scrollY > 70);
+        const currentY = Math.max(window.scrollY, 0);
+        setHeaderScrolled(currentY > (isShopHome ? 0 : 8));
+        setHeaderCondensed(!isShopHome && currentY > 70);
+
+        if (!isShopHome) {
+          setHeaderHidden(false);
+          previousY = currentY;
+          resetDirection();
+          return;
+        }
+
+        if (currentY === 0 || reducedMotion.matches) {
+          setHeaderHidden(false);
+          previousY = currentY;
+          resetDirection();
+          return;
+        }
+
+        const delta = currentY - previousY;
+        previousY = currentY;
+        if (delta === 0) return;
+
+        const header = document.querySelector<HTMLElement>(".solune-community-header.is-shop-home");
+        const focusInHeader = Boolean(header?.contains(document.activeElement));
+        const menuOpen = Boolean(
+          document.querySelector(
+            '.solune-shop-drawer-toggle[aria-expanded="true"], .solune-shop-search-toggle[aria-expanded="true"]',
+          ),
+        );
+        if (focusInHeader || menuOpen) {
+          setHeaderHidden(false);
+          resetDirection();
+          return;
+        }
+
+        const direction = delta > 0 ? "down" : "up";
+        if (direction !== lastDirection) {
+          lastDirection = direction;
+          accumulatedDown = 0;
+          accumulatedUp = 0;
+        }
+
+        if (direction === "down") {
+          accumulatedDown += delta;
+          if (currentY > 120 && accumulatedDown >= 48) setHeaderHidden(true);
+          return;
+        }
+
+        accumulatedUp += Math.abs(delta);
+        if (accumulatedUp >= 18) setHeaderHidden(false);
       });
     };
+
+    const handleMotionPreferenceChange = () => {
+      if (!reducedMotion.matches) return;
+      setHeaderHidden(false);
+      previousY = Math.max(window.scrollY, 0);
+      resetDirection();
+    };
+
+    setHeaderHidden(false);
     updateScroll();
     window.addEventListener("scroll", updateScroll, { passive: true });
+    reducedMotion.addEventListener("change", handleMotionPreferenceChange);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", updateScroll);
+      reducedMotion.removeEventListener("change", handleMotionPreferenceChange);
     };
-  }, []);
+  }, [isShopHome]);
 
   useEffect(() => {
     setSearchOpen(false);
@@ -310,6 +383,9 @@ export function Header({
     document.addEventListener("keydown", closeOnEscape);
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [searchOpen]);
+
+  const headerIsHidden = isShopHome && headerHidden;
+  const headerIsCondensed = !isShopHome && headerCondensed;
 
   return (
     // 바깥은 상자를 만들지 않는(display: contents) 묶음이다 — 안쪽 .solune-community-header-sticky 가 페이지 높이의
@@ -338,7 +414,11 @@ export function Header({
         </div>
       </div>
       <div className="solune-community-header-sticky">
-        <header className={`solune-community-header${headerScrolled ? " is-scrolled" : ""}${headerCondensed ? " is-condensed" : ""}`}>
+        <header
+          className={`solune-community-header${isShopHome ? " is-shop-home" : ""}${headerScrolled ? " is-scrolled" : ""}${headerIsCondensed ? " is-condensed" : ""}${headerIsHidden ? " is-hidden" : ""}`}
+          aria-hidden={headerIsHidden ? true : undefined}
+          inert={headerIsHidden}
+        >
           <div className="solune-shell solune-community-mainbar">
             <Link
               href={isShop ? "/shop" : "/"}
