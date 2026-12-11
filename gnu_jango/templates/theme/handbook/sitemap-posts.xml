@@ -2,109 +2,109 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>http://localhost:3000/bbs/notice/1</loc>
-    <lastmod>2026-12-03T09:37:54.566Z</lastmod>
+    <lastmod>2026-12-03T09:56:37.131Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>http://localhost:3000/bbs/notice/3</loc>
-    <lastmod>2026-12-01T07:37:54.566Z</lastmod>
+    <lastmod>2026-12-01T07:56:37.131Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>http://localhost:3000/bbs/notice/2</loc>
-    <lastmod>2026-12-02T08:37:54.566Z</lastmod>
+    <lastmod>2026-12-02T08:56:37.131Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>http://localhost:3000/bbs/free/8</loc>
-    <lastmod>2026-11-29T05:37:54.566Z</lastmod>
+    <lastmod>2026-11-29T05:56:37.131Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>http://localhost:3000/bbs/free/7</loc>
-    <lastmod>2026-11-30T06:37:54.566Z</lastmod>
+    <lastmod>2026-11-30T06:56:37.131Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>http://localhost:3000/bbs/free/6</loc>
-    <lastmod>2026-12-01T07:37:54.566Z</lastmod>
+    <lastmod>2026-12-01T07:56:37.131Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>http://localhost:3000/bbs/free/5</loc>
-    <lastmod>2026-12-04T08:37:54.566Z</lastmod>
+    <lastmod>2026-12-04T08:56:37.131Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>http://localhost:3000/bbs/free/4</loc>
-    <lastmod>2026-12-04T07:37:54.566Z</lastmod>
+    <lastmod>2026-12-04T07:56:37.131Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>http://localhost:3000/bbs/qa/12</loc>
-    <lastmod>2026-11-30T06:37:54.566Z</lastmod>
+    <lastmod>2026-11-30T06:56:37.131Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>http://localhost:3000/bbs/qa/11</loc>
-    <lastmod>2026-12-01T07:37:54.566Z</lastmod>
+    <lastmod>2026-12-01T07:56:37.131Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>http://localhost:3000/bbs/qa/10</loc>
-    <lastmod>2026-12-02T08:37:54.566Z</lastmod>
+    <lastmod>2026-12-02T08:56:37.131Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>http://localhost:3000/bbs/qa/9</loc>
-    <lastmod>2026-12-03T09:37:54.566Z</lastmod>
+    <lastmod>2026-12-03T09:56:37.131Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>http://localhost:3000/bbs/gallery/18</loc>
-    <lastmod>2026-12-03T04:37:54.566Z</lastmod>
+    <lastmod>2026-12-03T04:56:37.131Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>http://localhost:3000/bbs/gallery/17</loc>
-    <lastmod>2026-11-29T05:37:54.566Z</lastmod>
+    <lastmod>2026-11-29T05:56:37.131Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>http://localhost:3000/bbs/gallery/16</loc>
-    <lastmod>2026-11-30T06:37:54.566Z</lastmod>
+    <lastmod>2026-11-30T06:56:37.131Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>http://localhost:3000/bbs/gallery/15</loc>
-    <lastmod>2026-12-01T07:37:54.566Z</lastmod>
+    <lastmod>2026-12-01T07:56:37.131Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>http://localhost:3000/bbs/gallery/14</loc>
-    <lastmod>2026-12-02T08:37:54.566Z</lastmod>
+    <lastmod>2026-12-02T08:56:37.131Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>http://localhost:3000/bbs/gallery/13</loc>
-    <lastmod>2026-12-04T09:07:54.566Z</lastmod>
+    <lastmod>2026-12-04T09:26:37.131Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
