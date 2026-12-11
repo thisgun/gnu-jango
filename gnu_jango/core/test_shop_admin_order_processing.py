@@ -3,6 +3,7 @@ orderformcartupdate.php, orderlistdelete.php): status transitions, payment and r
 PG cancellation, permission checks on the order reports, and order lines that cannot be edited
 by hand."""
 
+import csv
 import io
 import json
 from unittest.mock import patch
@@ -16,12 +17,15 @@ from django.forms.models import model_to_dict
 from django.test import RequestFactory, TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext
 from rest_framework.test import APIClient
 
 from gnu_jango.config.models import Config
 from gnu_jango.core.test_shop_payments_api import FAKE_TOSS, fake_http_response, http_error
 from gnu_jango.shop.admin.orders import set_order_status
+from gnu_jango.shop.import_export_resources import ShopOrderResource
 from gnu_jango.shop.order_flow import order_misu
+from gnu_jango.shop.sales_report import PERIOD_DAY, sales_table
 from gnu_jango.shop.models import (
     ShopCoupon,
     ShopCouponLog,
@@ -525,6 +529,58 @@ class NetReceiptTests(OrderAdminBase):
         self.assertEqual(context["metrics"][2]["value"], "13,000")
         context = self.client.get(reverse("admin:shop_shoporder_print") + "?receipt_state=proof_needed").context
         self.assertEqual([row["id"] for row in context["print_rows"]], ["YC-N1"])
+
+    def unpaid_online_order(self):
+        """What payment prepare leaves before the PG answers: the amount to pay sits in
+        od_receipt_price, the order is still 주문 and all of it is owed."""
+        return self.make_order(od_id="YC-N3", settle_case="신용카드", od_pg="nicepay", od_receipt_price=13000)
+
+    def test_an_unpaid_online_order_adds_nothing_to_the_receipts(self):
+        self.unpaid_online_order()
+        context = self.client.get(reverse("admin:shop_shoporder_reports")).context
+        self.assertEqual(context["metrics"][1]["value"], "13,000")
+        today = timezone.localdate()
+        table = sales_table(PERIOD_DAY, today, today)
+        self.assertEqual((table["total"]["receipt"], table["total"]["methods"]["card"]), (13000, 0))
+        self.assertEqual(table["total"]["misu"], 13000)
+
+    def test_the_order_page_shows_an_unpaid_online_order_as_owed_not_paid(self):
+        order = self.unpaid_online_order()
+        context = self.client.get(reverse("admin:shop_shoporder_change", args=[order.pk])).context
+        ops = context["order_detail_ops"]
+        self.assertEqual((ops["receipt"], ops["outstanding"]), ("0", "13,000"))
+        no_invoice = gettext("Paid order has no invoice number.")
+        self.assertNotIn(no_invoice, [str(risk["hint"]) for risk in ops["risks"]])
+        kept = self.client.get(reverse("admin:shop_shoporder_change", args=[self.kept.pk])).context["order_detail_ops"]
+        self.assertIn(no_invoice, [str(risk["hint"]) for risk in kept["risks"]])
+        waiting = self.client.get(reverse("admin:shop_shoporder_changelist"), {"shipping_state": "waiting_invoice"})
+        self.assertEqual({row.pk for row in waiting.context["cl"].result_list}, {self.kept.pk})
+
+    def report_csv(self, export):
+        response = self.client.get(reverse("admin:shop_shoporder_reports"), {"export": export})
+        rows = list(csv.DictReader(io.StringIO(response.content.decode("utf-8-sig"))))
+        return {row.get("od_id") or row.get("id"): row for row in rows}
+
+    def test_the_exports_show_an_unpaid_online_order_as_nothing_received(self):
+        self.unpaid_online_order()
+
+        orders = self.report_csv("orders")
+        # the order export keeps the stored column and names what was received next to it
+        self.assertEqual((orders["YC-N3"]["od_receipt_price"], orders["YC-N3"]["received_price"]), ("13000", "0"))
+        self.assertEqual((orders["YC-N1"]["od_receipt_price"], orders["YC-N1"]["received_price"]), ("13000", "13000"))
+        receipts = self.report_csv("receipts")
+        self.assertEqual((receipts["YC-N3"]["receipt_price"], receipts["YC-N1"]["receipt_price"]), ("0", "13000"))
+        exported = {
+            row["od_id"]: row
+            for row in csv.DictReader(io.StringIO(ShopOrderResource().export(ShopOrder.objects.all()).csv))
+        }
+        self.assertEqual((exported["YC-N3"]["od_receipt_price"], exported["YC-N3"]["received_price"]), ("13000", "0"))
+        self.assertEqual(exported["YC-N1"]["received_price"], "13000")
+
+    def test_the_order_lines_page_shows_what_an_unpaid_online_order_received(self):
+        order = self.unpaid_online_order()
+        response = self.client.get(reverse("admin:shop_shoporder_lines", args=[order.pk]))
+        self.assertContains(response, "<span>결제금액</span><strong>0</strong>", html=False)
 
     @override_settings(SHOP_PAYMENT_ADAPTER_BASE_URL="https://adapter.invalid/verify", SHOP_PAYMENT_ADAPTER_SECRET="s")
     def test_the_adapter_reconciliation_skips_cancelled_and_refunded_orders(self):
