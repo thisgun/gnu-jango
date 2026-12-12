@@ -32,8 +32,8 @@ import type { ServerUser } from "@/lib/auth-server";
 async function getRequestThemeConfig() {
   if (themeConfig.name !== "circuit" || process.env.G5_NEXT_RUNTIME === "static") return themeConfig;
   const [{ loadCircuitThemeSettings }, { withCircuitSiteTexts }] = await Promise.all([
-    import("../../themes/circuit/theme-settings.server"),
-    import("../../themes/circuit/theme-settings"),
+    import("@/lib/circuit-theme-settings.server"),
+    import("@/lib/circuit-theme-settings"),
   ]);
   return withCircuitSiteTexts(themeConfig, await loadCircuitThemeSettings());
 }

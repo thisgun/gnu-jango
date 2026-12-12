@@ -15,7 +15,7 @@ import { useRuntimeMenus } from "@/hooks/useRuntimeMenus";
 import { useAuthStore } from "@/store/auth";
 import { NotificationBell } from "@/components/layout/NotificationBell";
 import { CircuitSiteConfigProvider, useCircuitThemeSettings } from "./use-theme-settings";
-import { withCircuitSiteTexts } from "./theme-settings";
+import { withCircuitSiteTexts } from "@/lib/circuit-theme-settings";
 
 function SiteMenuLink({
   item,

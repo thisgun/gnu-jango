@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { themeConfig } from "../themes/circuit/theme.config";
-import { parseCircuitThemeSettings, withCircuitSiteTexts } from "../themes/circuit/theme-settings";
+import { parseCircuitThemeSettings, withCircuitSiteTexts } from "../src/lib/circuit-theme-settings";
 
 test.describe("Circuit site settings", () => {
   test("accepts only active Circuit settings and applies safe site text", () => {

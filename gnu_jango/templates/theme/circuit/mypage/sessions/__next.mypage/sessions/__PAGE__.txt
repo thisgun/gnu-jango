@@ -7,7 +7,7 @@
 8:"/_next/static/chunks/07dxf-o8zbj8-.js"
 9:"/_next/static/chunks/13wr0qyktrr87.js"
 a:"/_next/static/chunks/33d69ezfcn-8u.js"
-b:"/_next/static/chunks/24dc2tt2pwj65.js"
+b:"/_next/static/chunks/24nauffvcnt-t.js"
 c:"/_next/static/chunks/2xlrgfy113w6o.js"
 d:"/_next/static/chunks/2ff1d0lvd4se6.js"
 e:"LoadingBoundaryProvider"

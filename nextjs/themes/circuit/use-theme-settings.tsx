@@ -3,7 +3,7 @@
 import { createContext, useContext, useSyncExternalStore, type ReactNode } from "react";
 import { clientThemeSettingsApplied } from "@/lib/config";
 import type { G5ThemeConfig } from "@/lib/theme-types";
-import { clientCircuitThemeSettings, type CircuitThemeSettings } from "./theme-settings";
+import { clientCircuitThemeSettings, type CircuitThemeSettings } from "@/lib/circuit-theme-settings";
 
 const subscribeNothing = () => () => {};
 const isStaticBuild = () => process.env.G5_NEXT_RUNTIME === "static";
