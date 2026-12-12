@@ -145,6 +145,15 @@ class ThemeChooserTests(ThemeFixture):
         self.assertEqual(themes["handbook"]["title"], "Handbook (매뉴얼)")
         self.assertIn("nextjs_default", themes)
 
+    def test_the_circuit_export_is_offered_with_its_own_title(self):
+        write(self.root / "theme" / "circuit" / "index.html", "<html>CIRCUIT HOME</html>")
+        from gnu_jango.config import theme_admin
+
+        themes = {theme["name"]: theme for theme in theme_admin._installed_themes()}
+
+        self.assertEqual(themes["circuit"]["title"], "Circuit (커뮤니티·쇼핑)")
+        self.assertIn("nextjs_default", themes)
+
     def test_the_admin_can_switch_the_site_to_it(self):
         from django.urls import reverse
 

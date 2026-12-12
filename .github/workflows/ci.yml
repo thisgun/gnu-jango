@@ -256,6 +256,16 @@ jobs:
           npm run build:theme:handbook
           node scripts/with-theme.mjs handbook -- npm run build -- --runtime=static
           npm run check:theme-sync:handbook
+      - name: Build and verify the Django Circuit theme bundle
+        working-directory: nextjs
+        # Match the isolated local export; only G5_API_INTERNAL_URL uses the temporary API server.
+        env:
+          NEXT_PUBLIC_API_URL: ""
+          NEXT_PUBLIC_G5_URL: http://127.0.0.9
+        run: |
+          npm run build:theme:circuit
+          node scripts/with-theme.mjs circuit -- npm run build -- --runtime=static
+          npm run check:theme-sync:circuit
 
   docker:
     # Builds the image the CD workflow publishes (without pushing) and smoke-tests it, so a broken

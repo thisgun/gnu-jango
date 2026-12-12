@@ -32,6 +32,10 @@ THEME_PRESENTATION = {
         "title": "Handbook (매뉴얼)",
         "description": "게시판 그룹을 책으로, 글을 장으로 보여 주는 문서·매뉴얼 사이트용 Next.js 테마입니다.",
     },
+    "circuit": {
+        "title": "Circuit (커뮤니티·쇼핑)",
+        "description": "상품 탐색과 게시판 커뮤니티를 함께 보여 주는 Next.js 테마입니다.",
+    },
 }
 THEME_NAME_PATTERN = re.compile(r"^[a-zA-Z0-9_-]+$")
 THEME_PREVIEW_FILES = (
