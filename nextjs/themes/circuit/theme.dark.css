@@ -1,0 +1,50 @@
+:root[data-theme="gnu-dark"] body[data-g5-theme-source="circuit"] {
+  --circuit-page: #121b17;
+  --circuit-surface: #1b2721;
+  --circuit-surface-soft: #23332b;
+  --circuit-hero: #1c3026;
+  --circuit-ink: #f0f5f1;
+  --circuit-muted: #c0cec5;
+  --circuit-border: #394c40;
+  --circuit-primary: #a7d7b8;
+  --circuit-primary-hover: #c1e7cd;
+  --circuit-accent: #f09a78;
+  --circuit-gold: #e2c16f;
+  --circuit-shadow: 0 20px 44px rgba(0, 0, 0, 0.32);
+  --solune-page: var(--circuit-page);
+  --solune-surface: var(--circuit-surface);
+  --solune-surface-soft: var(--circuit-surface-soft);
+  --solune-surface-tint: #293d32;
+  --solune-text: var(--circuit-ink);
+  --solune-text-soft: #d8e3dc;
+  --solune-muted: var(--circuit-muted);
+  --solune-border: var(--circuit-border);
+  --solune-border-strong: #52685a;
+  --solune-primary: var(--circuit-primary);
+  --solune-primary-hover: var(--circuit-primary-hover);
+  --solune-primary-soft: #263d30;
+  --solune-primary-ink: #142018;
+  --solune-secondary: #c5d5ca;
+  --solune-accent: #f3a184;
+  --background: 150 18% 9%;
+  --foreground: 140 18% 95%;
+  --card: 150 17% 14%;
+  --card-foreground: 140 18% 95%;
+  --popover: 150 17% 14%;
+  --popover-foreground: 140 18% 95%;
+  --primary: 140 40% 75%;
+  --primary-foreground: 150 20% 10%;
+  --secondary: 150 17% 21%;
+  --secondary-foreground: 140 18% 95%;
+  --muted: 150 17% 20%;
+  --muted-foreground: 140 15% 78%;
+  --accent: 150 17% 21%;
+  --accent-foreground: 140 18% 95%;
+  --border: 150 13% 29%;
+  --input: 150 13% 29%;
+  --ring: 140 40% 75%;
+}
+
+:root[data-theme="gnu-dark"] body[data-g5-theme-source="circuit"] .circuit-shell {
+  color-scheme: dark;
+}

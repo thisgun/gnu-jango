@@ -1,0 +1,72 @@
+body[data-g5-theme-source="circuit"] #main-content {
+  color: var(--circuit-ink);
+}
+
+body[data-g5-theme-source="circuit"] #main-content :is(.solune-shop-page, .solune-community-page, .solune-board-page, .solune-post-page, .solune-login-page, .solune-register-page) {
+  color: var(--circuit-ink);
+}
+
+body[data-g5-theme-source="circuit"] #main-content :is(.bg-base-100, .bg-base-200, .bg-card, .card, [data-slot="card"], .solune-card) {
+  border-color: var(--circuit-border);
+  background-color: var(--circuit-surface);
+  color: var(--circuit-ink);
+}
+
+body[data-g5-theme-source="circuit"] #main-content :is(input, select, textarea) {
+  border-color: var(--circuit-border);
+  background-color: var(--circuit-surface);
+  color: var(--circuit-ink);
+}
+
+body[data-g5-theme-source="circuit"] #main-content :is(input, select, textarea)::placeholder {
+  color: var(--circuit-muted);
+  opacity: 0.9;
+}
+
+body[data-g5-theme-source="circuit"] #main-content :is(.btn, button[type="submit"], [role="button"]) {
+  border-radius: 8px;
+}
+
+body[data-g5-theme-source="circuit"] #main-content :is(.btn-primary, button[type="submit"]) {
+  border-color: var(--circuit-primary);
+  background-color: var(--circuit-primary);
+  color: hsl(var(--primary-foreground));
+}
+
+body[data-g5-theme-source="circuit"] #main-content :is(.btn-primary, button[type="submit"]):hover {
+  border-color: var(--circuit-primary-hover);
+  background-color: var(--circuit-primary-hover);
+}
+
+body[data-g5-theme-source="circuit"] #main-content :is(.btn-outline, .btn-ghost) {
+  border-color: var(--circuit-border);
+  color: var(--circuit-ink);
+}
+
+body[data-g5-theme-source="circuit"] #main-content :is(.btn-outline, .btn-ghost):hover {
+  background-color: var(--circuit-surface-soft);
+}
+
+body[data-g5-theme-source="circuit"] #main-content :is(.solune-shop-page, .solune-board-page, .solune-post-page) a:not([class*="btn"]) {
+  color: var(--circuit-primary);
+}
+
+:root[data-theme="gnu-dark"] body[data-g5-theme-source="circuit"] #main-content :is(.bg-base-100, .bg-base-200, .bg-card, .card, [data-slot="card"], .solune-card) {
+  border-color: var(--circuit-border);
+  background-color: var(--circuit-surface);
+  color: var(--circuit-ink);
+}
+
+:root[data-theme="gnu-dark"] body[data-g5-theme-source="circuit"] #main-content :is(.text-base-content, .text-neutral, .text-primary-content) {
+  color: var(--circuit-ink);
+}
+
+:root[data-theme="gnu-dark"] body[data-g5-theme-source="circuit"] #main-content :is(.text-base-content\/70, .text-base-content\/60, .text-muted-foreground) {
+  color: var(--circuit-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-g5-theme-source="circuit"] #main-content * {
+    scroll-behavior: auto !important;
+  }
+}
