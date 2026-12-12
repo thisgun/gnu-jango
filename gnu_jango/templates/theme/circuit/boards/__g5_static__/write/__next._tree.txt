@@ -1,0 +1,10 @@
+:HL["/_next/static/chunks/2c644oog6r0l1.css","style"]
+:HL["/_next/static/chunks/28j3o343yv_7w.css","style"]
+:HL["/_next/static/chunks/0uija019tgc-z.css","style"]
+:HL["/_next/static/chunks/3fclgh9gt1t8j.css","style"]
+:HC["/",""]
+4:[["children",{"s":"__PAGE__","h":160}]]
+3:[["children",{"s":"write","h":100,"c":"$Q4"}]]
+2:[["children",{"s":{"n":"bo_table","t":"d","k":"__g5_static__","s":[]},"h":131180,"c":"$Q3"}]]
+1:[["children",{"s":"boards","h":262220,"c":"$Q2"}]]
+0:{"b":"g5-circuit-static","t":{"t":{"s":"","h":262172,"c":"$Q1"}}}
