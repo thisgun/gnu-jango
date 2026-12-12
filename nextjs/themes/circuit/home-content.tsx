@@ -12,6 +12,8 @@ import type { Board, WritePost } from "@/lib/types";
 import { getBoardPosts, getBoards } from "@/services/boards";
 import { getShopHomeData } from "@/services/shop-home";
 import type { CircuitBoardPanel } from "./home";
+import { useCircuitSiteConfig } from "./use-theme-settings";
+import { circuitProductDisplay } from "./product-display";
 
 type ShopHomeData = Awaited<ReturnType<typeof getShopHomeData>>;
 
@@ -29,7 +31,7 @@ function categoriesForHome(data: ShopHomeData | null): ShopCategory[] {
 
 function ProductCard({ product }: { product: ShopProduct }) {
   const href = g5ShortHref("/shop/products/" + encodeURIComponent(product.it_id));
-  const hasDiscount = product.it_cust_price > product.it_price && product.it_cust_price > 0;
+  const { price, hasDiscount } = circuitProductDisplay(product);
 
   return (
     <li className="circuit-product-card">
@@ -44,7 +46,7 @@ function ProductCard({ product }: { product: ShopProduct }) {
         {product.ca_name ? <span className="circuit-product-card__category">{product.ca_name}</span> : null}
         <strong className="circuit-product-card__title">{product.it_name}</strong>
         <span className="circuit-product-card__price">
-          <b>{product.it_tel_inq ? "가격 문의" : formatPrice(product.it_price)}</b>
+          <b>{price}</b>
           {hasDiscount ? <del>{formatPrice(product.it_cust_price)}</del> : null}
         </span>
       </Link>
@@ -94,6 +96,7 @@ export function CircuitHomeContent({
   initialShopData: ShopHomeData | null;
   initialPanels: CircuitBoardPanel[];
 }) {
+  const activeConfig = useCircuitSiteConfig(config);
   const [shopData, setShopData] = useState(initialShopData);
   const [panels, setPanels] = useState(initialPanels);
   const categories = useMemo(() => categoriesForHome(shopData), [shopData]);
@@ -121,8 +124,8 @@ export function CircuitHomeContent({
     return () => { active = false; };
   }, []);
 
-  const title = config.site.homeTitle || config.site.name;
-  const description = config.site.homeDescription || config.site.description;
+  const title = activeConfig.site.homeTitle || activeConfig.site.name;
+  const description = activeConfig.site.homeDescription || activeConfig.site.description;
 
   return (
     <div className="circuit-home">

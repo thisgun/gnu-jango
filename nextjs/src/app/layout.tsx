@@ -29,8 +29,14 @@ import { LegacyRouteBridge } from "@/components/legacy-route-bridge";
 import { RuntimeNavigationBridge } from "@/components/runtime-navigation-bridge";
 import type { ServerUser } from "@/lib/auth-server";
 
-const SITE_NAME = themeConfig.site.name;
-const SITE_DESC = themeConfig.site.description;
+async function getRequestThemeConfig() {
+  if (themeConfig.name !== "circuit" || process.env.G5_NEXT_RUNTIME === "static") return themeConfig;
+  const [{ loadCircuitThemeSettings }, { withCircuitSiteTexts }] = await Promise.all([
+    import("../../themes/circuit/theme-settings.server"),
+    import("../../themes/circuit/theme-settings"),
+  ]);
+  return withCircuitSiteTexts(themeConfig, await loadCircuitThemeSettings());
+}
 
 function safeJsonForInlineScript(value: unknown): string {
   return (JSON.stringify(value) ?? "null").replace(/[<>&\u2028\u2029]/g, (char) => {
@@ -75,60 +81,67 @@ async function getInitialUserForLayout(): Promise<ServerUser | null> {
   return getCurrentUser();
 }
 
-export const metadata: Metadata = {
-  metadataBase: new URL(APP_BASE_URL),
-  title: {
-    default: SITE_NAME,
-    // 자식 페이지가 generateMetadata 로 title 만 넘기면 "글 제목 — 사이트명" 형태로 합성
-    template: `%s — ${SITE_NAME}`,
-  },
-  description: SITE_DESC,
-  applicationName: SITE_NAME,
-  // 브라우저 탭 파비콘 — 정적 호스트의 route.php 가 icon-[0-9]+\.png 를 서빙하므로
-  // 별도 favicon.ico 없이 기존 PWA 아이콘을 재사용. <link rel="icon"> 가 주입되어
-  // 브라우저가 /favicon.ico 를 추가로 찾지 않게 되어 404 도 사라진다.
-  icons: {
-    icon: [{ url: '/icon-192.png', type: 'image/png', sizes: '192x192' }],
-    shortcut: ['/icon-192.png'],
-    apple: [{ url: '/icon-512.png', sizes: '512x512' }],
-  },
-  // 카톡 / Twitter 등 공유 시 카드 미리보기.
-  openGraph: {
-    type: 'website',
-    siteName: SITE_NAME,
-    title: SITE_NAME,
-    description: SITE_DESC,
-    locale: 'ko_KR',
-    url: APP_BASE_URL,
-    images: [
-      {
-        url: '/og-default.png',
-        width: 1200,
-        height: 630,
-        alt: SITE_NAME,
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: SITE_NAME,
-    description: SITE_DESC,
-    images: ['/og-default.png'],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true, 'max-image-preview': 'large' },
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const siteConfig = await getRequestThemeConfig();
+  const siteName = siteConfig.site.name;
+  const siteDescription = siteConfig.site.description;
+
+  return {
+    metadataBase: new URL(APP_BASE_URL),
+    title: {
+      default: siteName,
+      // 자식 페이지가 generateMetadata 로 title 만 넘기면 "글 제목 — 사이트명" 형태로 합성
+      template: `%s — ${siteName}`,
+    },
+    description: siteDescription,
+    applicationName: siteName,
+    // 브라우저 탭 파비콘 — 정적 호스트의 route.php 가 icon-[0-9]+\.png 를 서빙하므로
+    // 별도 favicon.ico 없이 기존 PWA 아이콘을 재사용. <link rel="icon"> 가 주입되어
+    // 브라우저가 /favicon.ico 를 추가로 찾지 않게 되어 404 도 사라진다.
+    icons: {
+      icon: [{ url: '/icon-192.png', type: 'image/png', sizes: '192x192' }],
+      shortcut: ['/icon-192.png'],
+      apple: [{ url: '/icon-512.png', sizes: '512x512' }],
+    },
+    // 카톡 / Twitter 등 공유 시 카드 미리보기.
+    openGraph: {
+      type: 'website',
+      siteName,
+      title: siteName,
+      description: siteDescription,
+      locale: 'ko_KR',
+      url: APP_BASE_URL,
+      images: [
+        {
+          url: '/og-default.png',
+          width: 1200,
+          height: 630,
+          alt: siteName,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: siteName,
+      description: siteDescription,
+      images: ['/og-default.png'],
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true, 'max-image-preview': 'large' },
+    },
+  };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const ThemeLayoutShell = themeComponents.LayoutShell;
-  const [menus, initialUser] = await Promise.all([
+  const [menus, initialUser, requestThemeConfig] = await Promise.all([
     // A static export is built once and served by every installation: menus fetched now would be the
     // build machine's (links to its boards). The page gets the site's menus at run time instead.
     process.env.G5_NEXT_RUNTIME === "server" ? getMenuItems() : Promise.resolve([]),
     getInitialUserForLayout(),
+    getRequestThemeConfig(),
   ]);
 
   return (
@@ -136,8 +149,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body data-g5-theme-source={themeConfig.name}>
         <script dangerouslySetInnerHTML={{ __html: runtimeConfigScript() }} />
         {/* SEO — Organization + WebSite SearchAction JSON-LD. 모든 페이지에 한 번씩. */}
-        <OrganizationJsonLd name={SITE_NAME} />
-        <WebSiteJsonLd name={SITE_NAME} />
+        <OrganizationJsonLd name={requestThemeConfig.site.name} />
+        <WebSiteJsonLd name={requestThemeConfig.site.name} />
         {/* GA4 — NEXT_PUBLIC_GA_ID 미설정 시 자동 skip. */}
         <GoogleAnalytics id={process.env.NEXT_PUBLIC_GA_ID} />
         {/* 접근성 — 키보드 사용자가 첫 Tab 으로 본문 바로 이동. */}
@@ -157,7 +170,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 features={themeConfig.features}
               >
                 {ThemeLayoutShell ? (
-                  <ThemeLayoutShell config={themeConfig} menus={menus}>
+                  <ThemeLayoutShell config={requestThemeConfig} menus={menus}>
                     {children}
                   </ThemeLayoutShell>
                 ) : (

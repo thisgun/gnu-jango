@@ -1,5 +1,4 @@
 body[data-g5-theme-source="circuit"] .circuit-home {
-  --circuit-content-width: 1280px;
   overflow: hidden;
 }
 
@@ -14,7 +13,7 @@ body[data-g5-theme-source="circuit"] .circuit-hero__inner {
   min-height: 600px;
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   align-items: center;
-  gap: 32px;
+  gap: var(--circuit-space-7);
   padding-block: 54px 82px;
 }
 
@@ -31,7 +30,7 @@ body[data-g5-theme-source="circuit"] .circuit-section__eyebrow {
   gap: 10px;
   margin: 0 0 20px;
   color: var(--circuit-primary);
-  font-size: 13px;
+  font-size: var(--circuit-font-md);
   font-weight: 750;
   letter-spacing: 0.02em;
 }
@@ -66,7 +65,7 @@ body[data-g5-theme-source="circuit"] .circuit-hero__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: var(--circuit-space-3);
   margin-top: 30px;
 }
 
@@ -75,11 +74,11 @@ body[data-g5-theme-source="circuit"] .circuit-button {
   min-height: 48px;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: var(--circuit-space-3);
   padding: 0 19px;
   border: 1px solid transparent;
-  border-radius: 8px;
-  font-size: 14px;
+  border-radius: var(--circuit-radius-sm);
+  font-size: var(--circuit-font-base);
   font-weight: 750;
   text-decoration: none;
   transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease;
@@ -221,7 +220,7 @@ body[data-g5-theme-source="circuit"] .circuit-hero__art-label {
   display: inline-flex;
   min-height: 42px;
   align-items: center;
-  gap: 8px;
+  gap: var(--circuit-space-2);
   padding: 0 13px;
   white-space: nowrap;
   flex-shrink: 0;
@@ -229,7 +228,7 @@ body[data-g5-theme-source="circuit"] .circuit-hero__art-label {
   border-radius: 999px;
   background: var(--circuit-surface);
   color: var(--circuit-primary);
-  font-size: 12px;
+  font-size: var(--circuit-font-sm);
   font-weight: 700;
   box-shadow: var(--circuit-shadow);
 }
@@ -259,7 +258,7 @@ body[data-g5-theme-source="circuit"] .circuit-category-strip__inner > a {
   gap: 9px;
   padding: 10px;
   color: var(--circuit-ink);
-  font-size: 13px;
+  font-size: var(--circuit-font-md);
   font-weight: 700;
   text-align: center;
   text-decoration: none;
@@ -283,7 +282,7 @@ body[data-g5-theme-source="circuit"] .circuit-category-strip__mark {
 
 body[data-g5-theme-source="circuit"] .circuit-category-strip small {
   color: var(--circuit-muted);
-  font-size: 11px;
+  font-size: var(--circuit-font-xs);
 }
 
 body[data-g5-theme-source="circuit"] .circuit-section,
@@ -299,13 +298,13 @@ body[data-g5-theme-source="circuit"] .circuit-section__heading {
   display: flex;
   align-items: end;
   justify-content: space-between;
-  gap: 20px;
+  gap: var(--circuit-space-5);
   margin-bottom: 28px;
 }
 
 body[data-g5-theme-source="circuit"] .circuit-section__heading .circuit-section__eyebrow {
   margin-bottom: 8px;
-  font-size: 12px;
+  font-size: var(--circuit-font-sm);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -326,7 +325,7 @@ body[data-g5-theme-source="circuit"] .circuit-section__link {
   align-items: center;
   gap: 5px;
   color: var(--circuit-primary);
-  font-size: 13px;
+  font-size: var(--circuit-font-md);
   font-weight: 750;
   text-decoration: none;
 }
@@ -343,7 +342,7 @@ body[data-g5-theme-source="circuit"] .circuit-products-grid {
 body[data-g5-theme-source="circuit"] .circuit-product-card {
   min-width: 0;
   border: 1px solid var(--circuit-border);
-  border-radius: 12px;
+  border-radius: var(--circuit-radius-md);
   background: var(--circuit-surface);
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
@@ -357,7 +356,7 @@ body[data-g5-theme-source="circuit"] .circuit-product-card__link {
   display: grid;
   min-width: 0;
   height: 100%;
-  padding: 12px;
+  padding: var(--circuit-space-3);
   color: inherit;
   text-decoration: none;
 }
@@ -368,7 +367,7 @@ body[data-g5-theme-source="circuit"] .circuit-product-card__media {
   overflow: hidden;
   aspect-ratio: 1 / 0.9;
   place-items: center;
-  border-radius: 8px;
+  border-radius: var(--circuit-radius-sm);
   background: var(--circuit-surface-soft);
 }
 
@@ -394,7 +393,7 @@ body[data-g5-theme-source="circuit"] .circuit-product-card__placeholder {
 body[data-g5-theme-source="circuit"] .circuit-product-card__category {
   margin-top: 14px;
   color: var(--circuit-muted);
-  font-size: 11px;
+  font-size: var(--circuit-font-xs);
 }
 
 body[data-g5-theme-source="circuit"] .circuit-product-card__title {
@@ -402,7 +401,7 @@ body[data-g5-theme-source="circuit"] .circuit-product-card__title {
   overflow: hidden;
   margin-top: 5px;
   color: var(--circuit-ink);
-  font-size: 14px;
+  font-size: var(--circuit-font-base);
   line-height: 1.5;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -423,7 +422,7 @@ body[data-g5-theme-source="circuit"] .circuit-product-card__price b {
 
 body[data-g5-theme-source="circuit"] .circuit-product-card__price del {
   color: var(--circuit-muted);
-  font-size: 12px;
+  font-size: var(--circuit-font-sm);
 }
 
 body[data-g5-theme-source="circuit"] .circuit-board-grid {
@@ -436,7 +435,7 @@ body[data-g5-theme-source="circuit"] .circuit-board-panel {
   min-width: 0;
   padding: 23px;
   border: 1px solid var(--circuit-border);
-  border-radius: 12px;
+  border-radius: var(--circuit-radius-md);
   background: var(--circuit-surface);
 }
 
@@ -444,21 +443,21 @@ body[data-g5-theme-source="circuit"] .circuit-board-panel__heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--circuit-space-3);
   padding-bottom: 18px;
   border-bottom: 1px solid var(--circuit-border);
 }
 
 body[data-g5-theme-source="circuit"] .circuit-board-panel__heading .circuit-section__eyebrow {
   margin-bottom: 6px;
-  font-size: 10px;
+  font-size: var(--circuit-font-2xs);
 }
 
 body[data-g5-theme-source="circuit"] .circuit-board-panel__heading h3 {
   overflow-wrap: anywhere;
   margin: 0;
   color: var(--circuit-ink);
-  font-size: 18px;
+  font-size: var(--circuit-font-lg);
   font-weight: 760;
 }
 
@@ -469,7 +468,7 @@ body[data-g5-theme-source="circuit"] .circuit-board-panel__heading > a {
   align-items: center;
   gap: 3px;
   color: var(--circuit-primary);
-  font-size: 12px;
+  font-size: var(--circuit-font-sm);
   font-weight: 700;
   text-decoration: none;
 }
@@ -501,7 +500,7 @@ body[data-g5-theme-source="circuit"] .circuit-post-list a:hover .circuit-post-li
 body[data-g5-theme-source="circuit"] .circuit-post-list__subject {
   overflow: hidden;
   color: var(--circuit-ink);
-  font-size: 13px;
+  font-size: var(--circuit-font-md);
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -512,7 +511,7 @@ body[data-g5-theme-source="circuit"] .circuit-post-list__meta {
   flex-wrap: wrap;
   gap: 10px;
   color: var(--circuit-muted);
-  font-size: 11px;
+  font-size: var(--circuit-font-xs);
 }
 
 body[data-g5-theme-source="circuit"] .circuit-empty-state {
@@ -520,9 +519,9 @@ body[data-g5-theme-source="circuit"] .circuit-empty-state {
   min-height: 210px;
   justify-items: center;
   align-content: center;
-  gap: 12px;
+  gap: var(--circuit-space-3);
   border: 1px dashed var(--circuit-border);
-  border-radius: 12px;
+  border-radius: var(--circuit-radius-md);
   background: var(--circuit-surface);
   color: var(--circuit-muted);
   text-align: center;
@@ -542,7 +541,7 @@ body[data-g5-theme-source="circuit"] .circuit-empty-state p,
 body[data-g5-theme-source="circuit"] .circuit-empty-inline {
   margin: 0;
   color: var(--circuit-muted);
-  font-size: 13px;
+  font-size: var(--circuit-font-md);
 }
 
 body[data-g5-theme-source="circuit"] .circuit-empty-state a {
@@ -551,7 +550,7 @@ body[data-g5-theme-source="circuit"] .circuit-empty-state a {
   align-items: center;
   gap: 6px;
   color: var(--circuit-primary);
-  font-size: 13px;
+  font-size: var(--circuit-font-md);
   font-weight: 750;
   text-decoration: none;
 }
@@ -604,13 +603,13 @@ body[data-g5-theme-source="circuit"] .circuit-empty-inline {
 
 @media (max-width: 640px) {
   body[data-g5-theme-source="circuit"] .circuit-hero__inner {
-    gap: 4px;
+    gap: var(--circuit-space-1);
     padding-block: 46px 58px;
   }
 
   body[data-g5-theme-source="circuit"] .circuit-eyebrow {
     margin-bottom: 16px;
-    font-size: 12px;
+    font-size: var(--circuit-font-sm);
   }
 
   body[data-g5-theme-source="circuit"] .circuit-hero h1 {
@@ -620,20 +619,20 @@ body[data-g5-theme-source="circuit"] .circuit-empty-inline {
 
   body[data-g5-theme-source="circuit"] .circuit-hero__description {
     max-width: 35ch;
-    font-size: 14px;
+    font-size: var(--circuit-font-base);
     line-height: 1.75;
   }
 
   body[data-g5-theme-source="circuit"] .circuit-hero__actions {
     align-items: stretch;
-    gap: 8px;
+    gap: var(--circuit-space-2);
     margin-top: 22px;
   }
 
   body[data-g5-theme-source="circuit"] .circuit-button {
     min-height: 46px;
     padding-inline: 14px;
-    font-size: 13px;
+    font-size: var(--circuit-font-md);
   }
 
   body[data-g5-theme-source="circuit"] .circuit-hero__art {
@@ -646,7 +645,7 @@ body[data-g5-theme-source="circuit"] .circuit-empty-inline {
     right: 0;
     bottom: 2%;
     min-height: 36px;
-    font-size: 11px;
+    font-size: var(--circuit-font-xs);
   }
 
   body[data-g5-theme-source="circuit"] .circuit-hero__orbit--one {
@@ -666,14 +665,14 @@ body[data-g5-theme-source="circuit"] .circuit-empty-inline {
 
   body[data-g5-theme-source="circuit"] .circuit-category-strip__inner {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-radius: 12px;
+    border-radius: var(--circuit-radius-md);
   }
 
   body[data-g5-theme-source="circuit"] .circuit-category-strip__inner > a {
     min-height: 60px;
     justify-content: flex-start;
     padding-inline: 12px;
-    font-size: 12px;
+    font-size: var(--circuit-font-sm);
     text-align: left;
   }
 
@@ -698,7 +697,7 @@ body[data-g5-theme-source="circuit"] .circuit-empty-inline {
 
   body[data-g5-theme-source="circuit"] .circuit-section__link {
     gap: 0;
-    font-size: 11px;
+    font-size: var(--circuit-font-xs);
   }
 
   body[data-g5-theme-source="circuit"] .circuit-products-grid {
@@ -706,7 +705,7 @@ body[data-g5-theme-source="circuit"] .circuit-empty-inline {
   }
 
   body[data-g5-theme-source="circuit"] .circuit-product-card__link {
-    padding: 8px;
+    padding: var(--circuit-space-2);
   }
 
   body[data-g5-theme-source="circuit"] .circuit-product-card__category {
@@ -714,23 +713,23 @@ body[data-g5-theme-source="circuit"] .circuit-empty-inline {
   }
 
   body[data-g5-theme-source="circuit"] .circuit-product-card__title {
-    font-size: 12px;
+    font-size: var(--circuit-font-sm);
   }
 
   body[data-g5-theme-source="circuit"] .circuit-product-card__price b {
-    font-size: 13px;
+    font-size: var(--circuit-font-md);
   }
 
   body[data-g5-theme-source="circuit"] .circuit-product-card__price del {
-    font-size: 10px;
+    font-size: var(--circuit-font-2xs);
   }
 
   body[data-g5-theme-source="circuit"] .circuit-board-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    gap: var(--circuit-space-3);
   }
 
   body[data-g5-theme-source="circuit"] .circuit-board-panel {
-    padding: 16px;
+    padding: var(--circuit-space-4);
   }
 }

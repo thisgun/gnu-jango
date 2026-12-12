@@ -24,7 +24,7 @@ body[data-g5-theme-source="circuit"] #main-content :is(input, select, textarea):
 }
 
 body[data-g5-theme-source="circuit"] #main-content :is(.btn, button[type="submit"], [role="button"]) {
-  border-radius: 8px;
+  border-radius: var(--circuit-radius-sm);
 }
 
 body[data-g5-theme-source="circuit"] #main-content :is(.btn-primary, button[type="submit"]) {

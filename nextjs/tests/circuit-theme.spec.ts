@@ -1,4 +1,27 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { circuitProductDisplay } from "../themes/circuit/product-display";
+
+async function authenticateCircuitUser(page: Page, context: BrowserContext, baseURL?: string) {
+  if (!baseURL) throw new Error("Playwright baseURL is required");
+  await context.addCookies([{ name: "g5_auth_hint", value: "1", url: baseURL }]);
+  await page.route("**/api/v1/auth/me", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      success: true,
+      data: {
+        member: {
+          mb_id: "circuit-user",
+          mb_nick: "회로 사용자",
+          mb_name: "회로 사용자",
+          mb_email: "circuit@example.test",
+          mb_level: 2,
+          mb_point: 0,
+        },
+      },
+    }),
+  }));
+}
 
 test.describe("Circuit theme", () => {
   test("shows the shop and community homepage inside its shared shell", async ({ page }) => {
@@ -57,5 +80,52 @@ test.describe("Circuit theme", () => {
       getComputedStyle(element).getPropertyValue("--circuit-page").trim()
     );
     expect(pageColor).toBe("#121b17");
+  });
+
+  test("keeps one main landmark and one shop footer on shop routes", async ({ page }) => {
+    await page.goto("/shop", { waitUntil: "networkidle" });
+
+    await expect(page.locator("main#main-content")).toHaveCount(1);
+    await expect(page.locator(".solune-shop-footer")).toHaveCount(1);
+    await expect(page.locator(".circuit-footer")).toHaveCount(0);
+  });
+
+  test("keeps the mypage main landmark out of the theme shell", async ({ page, context, baseURL }) => {
+    await authenticateCircuitUser(page, context, baseURL);
+    await page.goto("/mypage", { waitUntil: "networkidle" });
+
+    await expect(page.locator("main")).toHaveCount(1);
+    await expect(page.locator("#main-content main")).toHaveCount(1);
+  });
+
+  test("shows account actions after auth initializes", async ({ page, context, baseURL }) => {
+    await authenticateCircuitUser(page, context, baseURL);
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    await expect(page.getByRole("link", { name: "회로 사용자" })).toHaveAttribute("href", "/mypage");
+    await expect(page.getByRole("button", { name: "로그아웃" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "알림" })).toBeVisible();
+  });
+
+  test("keeps notifications and account controls usable on mobile", async ({ page, context, baseURL }) => {
+    await authenticateCircuitUser(page, context, baseURL);
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    await expect(page.getByRole("button", { name: "알림" })).toBeVisible();
+    await page.getByRole("button", { name: "전체 메뉴 열기" }).click();
+    await expect(page.getByRole("link", { name: /회로 사용자.*마이페이지/ })).toBeVisible();
+    await expect(page.locator("#circuit-mobile-menu").getByRole("button", { name: "로그아웃" })).toBeVisible();
+  });
+
+  test("uses the shared phone inquiry and discount rules for product prices", () => {
+    expect(circuitProductDisplay({ it_tel_inq: "0", it_price: 12345, it_cust_price: 0 })).toEqual({
+      price: "12,345원",
+      hasDiscount: false,
+    });
+    expect(circuitProductDisplay({ it_tel_inq: "1", it_price: 10000, it_cust_price: 20000 })).toEqual({
+      price: "전화문의",
+      hasDiscount: false,
+    });
   });
 });

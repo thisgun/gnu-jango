@@ -1,7 +1,7 @@
 :HL["/_next/static/chunks/2c644oog6r0l1.css","style"]
 :HL["/_next/static/chunks/28j3o343yv_7w.css","style"]
 :HL["/_next/static/chunks/0uija019tgc-z.css","style"]
-:HL["/_next/static/chunks/1ta2f3jabj1-l.css","style"]
+:HL["/_next/static/chunks/3fclgh9gt1t8j.css","style"]
 :HC["/",""]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"offline","h":64,"c":"$Q2"}]]

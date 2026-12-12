@@ -1,16 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { ArrowUpRight, ChevronDown, Menu, Search, ShoppingCart, UserRound, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { ArrowUpRight, ChevronDown, LogOut, Menu, Search, ShoppingCart, UserRound, X } from "lucide-react";
+import { usePathname } from "next/navigation";
 import type { G5ThemeConfig } from "@/lib/theme-types";
 import type { MenuItem } from "@/components/layout/menu";
 import { isExternalMenuLink, menuAnchorTarget, menuHref } from "@/components/layout/menu";
 import { buildNavigationMenus, type NavigationBoard } from "@/components/layout/navigation-menus";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { G5Link as Link } from "@/components/ui/g5-link";
-import { clientNavigationBoards } from "@/lib/config";
+import { clientNavigationBoards, currentPathForRuntime } from "@/lib/config";
 import { g5ShortHref } from "@/lib/g5-short-url";
 import { useRuntimeMenus } from "@/hooks/useRuntimeMenus";
+import { useAuthStore } from "@/store/auth";
+import { NotificationBell } from "@/components/layout/NotificationBell";
+import { CircuitSiteConfigProvider, useCircuitThemeSettings } from "./use-theme-settings";
+import { withCircuitSiteTexts } from "./theme-settings";
 
 function SiteMenuLink({
   item,
@@ -216,6 +221,12 @@ export function CircuitShell({
   menus?: MenuItem[];
   children: ReactNode;
 }) {
+  const settings = useCircuitThemeSettings(null);
+  const siteConfig = useMemo(() => withCircuitSiteTexts(config, settings), [config, settings]);
+  const pathname = currentPathForRuntime(usePathname() || "/");
+  const shopRoute = pathname === "/shop" || pathname.startsWith("/shop/");
+  const mypageRoute = pathname === "/mypage" || pathname.startsWith("/mypage/");
+  const { user, isInitialized, logout } = useAuthStore();
   const menus = useRuntimeMenus(initialMenus);
   const [navigationBoards, setNavigationBoards] = useState<NavigationBoard[] | undefined>(undefined);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -249,12 +260,15 @@ export function CircuitShell({
     menuTrigger.current?.focus();
   }
 
+  const userLabel = user?.mb_nick || user?.mb_name || user?.mb_id || "마이페이지";
+
   return (
+    <CircuitSiteConfigProvider config={siteConfig}>
     <div className="circuit-shell">
       <header className="circuit-header">
         <div className="circuit-topbar">
           <div className="circuit-container circuit-topbar__inner">
-            <p>{config.site.description}</p>
+            <p>{siteConfig.site.description}</p>
             <div>
               <Link href={g5ShortHref("/boards")}>커뮤니티</Link>
               <Link href={g5ShortHref("/shop/products")}>상품 둘러보기</Link>
@@ -262,18 +276,30 @@ export function CircuitShell({
           </div>
         </div>
         <div className="circuit-container circuit-header__main">
-          <Link className="circuit-brand" href={g5ShortHref("/")} aria-label={config.site.name + " 홈"}>
-            <span className="circuit-brand__mark" aria-hidden="true">{config.site.logoMark}</span>
+          <Link className="circuit-brand" href={g5ShortHref("/")} aria-label={siteConfig.site.name + " 홈"}>
+            <span className="circuit-brand__mark" aria-hidden="true">{siteConfig.site.logoMark}</span>
             <span className="circuit-brand__copy">
-              <strong>{config.site.logoText}</strong>
-              <small>{config.site.name}</small>
+              <strong>{siteConfig.site.logoText}</strong>
+              <small>{siteConfig.site.name}</small>
             </span>
           </Link>
           <DesktopNavigation items={navigation} />
           <div className="circuit-header__actions">
             <UtilityLink href="/shop/search" label="상품 검색"><Search aria-hidden="true" size={18} /></UtilityLink>
-            <UtilityLink href="/login" label="로그인"><UserRound aria-hidden="true" size={18} /></UtilityLink>
             <UtilityLink href="/shop/cart" label="장바구니"><ShoppingCart aria-hidden="true" size={18} /></UtilityLink>
+            {isInitialized && user ? (
+              <span className="circuit-header-notification"><NotificationBell /></span>
+            ) : null}
+            {isInitialized ? user ? (
+              <div className="circuit-account-actions">
+                <UtilityLink href="/mypage" label={`${userLabel} 마이페이지`}><UserRound aria-hidden="true" size={18} /></UtilityLink>
+                <button type="button" className="circuit-action" aria-label="로그아웃" title="로그아웃" onClick={() => void logout()}>
+                  <LogOut aria-hidden="true" size={17} />
+                </button>
+              </div>
+            ) : (
+              <UtilityLink href="/login" label="로그인"><UserRound aria-hidden="true" size={18} /></UtilityLink>
+            ) : null}
             <div className="circuit-theme-toggle"><ThemeToggle /></div>
             <button
               ref={menuTrigger}
@@ -293,24 +319,40 @@ export function CircuitShell({
             <MobileNavigation items={navigation} onNavigate={closeMobileMenu} />
             <div className="circuit-mobile-drawer__tools">
               <Link href={g5ShortHref("/shop/cart")} onClick={closeMobileMenu}>장바구니</Link>
-              <Link href={g5ShortHref("/login")} onClick={closeMobileMenu}>로그인</Link>
+              {isInitialized ? user ? (
+                <>
+                  <Link href={g5ShortHref("/mypage")} onClick={closeMobileMenu}>{userLabel} · 마이페이지</Link>
+                  <button type="button" onClick={() => { closeMobileMenu(); void logout(); }}>로그아웃</button>
+                </>
+              ) : <Link href={g5ShortHref("/login")} onClick={closeMobileMenu}>로그인</Link> : null}
               <span className="circuit-theme-toggle"><ThemeToggle /></span>
             </div>
           </div>
         ) : null}
       </header>
-      <main id="main-content" className="circuit-main">{children}</main>
+      {shopRoute || mypageRoute ? (
+        <div
+          id={mypageRoute ? "main-content" : undefined}
+          tabIndex={mypageRoute ? -1 : undefined}
+          className="circuit-main"
+        >
+          {children}
+        </div>
+      ) : (
+        <main id="main-content" className="circuit-main">{children}</main>
+      )}
+      {!shopRoute && (
       <footer className="circuit-footer">
         <div className="circuit-container circuit-footer__inner">
           <div>
-            <Link className="circuit-footer__brand" href={g5ShortHref("/")}>{config.site.logoText}</Link>
-            {config.site.footerDescription ? <p>{config.site.footerDescription}</p> : null}
-            <p className="circuit-footer__copyright">© {config.site.copyrightName}</p>
+            <Link className="circuit-footer__brand" href={g5ShortHref("/")}>{siteConfig.site.logoText}</Link>
+            {siteConfig.site.footerDescription ? <p>{siteConfig.site.footerDescription}</p> : null}
+            <p className="circuit-footer__copyright">© {siteConfig.site.copyrightName}</p>
           </div>
-          {config.site.customerCenterLines.length > 0 ? (
+          {siteConfig.site.customerCenterLines.length > 0 ? (
             <div className="circuit-footer__contact">
-              {config.site.customerCenterTitle ? <strong>{config.site.customerCenterTitle}</strong> : null}
-              {config.site.customerCenterLines.map((line) => <p key={line}>{line}</p>)}
+              {siteConfig.site.customerCenterTitle ? <strong>{siteConfig.site.customerCenterTitle}</strong> : null}
+              {siteConfig.site.customerCenterLines.map((line) => <p key={line}>{line}</p>)}
             </div>
           ) : null}
           <div className="circuit-footer__links">
@@ -319,6 +361,8 @@ export function CircuitShell({
           </div>
         </div>
       </footer>
+      )}
     </div>
+    </CircuitSiteConfigProvider>
   );
 }
