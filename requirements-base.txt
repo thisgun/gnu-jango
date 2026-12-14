@@ -9,7 +9,7 @@ Django==6.1.4
 django-simple-history==3.13.0
 django-unfold==0.110.1
 # CSV/Excel import-export resources for products, members, and order operations.
-django-import-export==4.4.6
+django-import-export==4.4.7
 django-debug-toolbar==8.0.0
 django-sekizai==4.1.0
 django-render-block==0.12
