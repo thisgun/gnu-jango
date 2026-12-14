@@ -1,0 +1,55 @@
+2:"/_next/static/chunks/0ek1i4j85adp9.js"
+3:"/_next/static/chunks/0-49o8ah82anr.js"
+4:"/_next/static/chunks/1mwm9rrgtb89l.js"
+5:"/_next/static/chunks/383c90vp1stel.js"
+6:"/_next/static/chunks/0o57vkjezi9fq.js"
+7:"/_next/static/chunks/42-ig1fl-e1p9.js"
+8:"/_next/static/chunks/07dxf-o8zbj8-.js"
+9:"/_next/static/chunks/13wr0qyktrr87.js"
+a:"/_next/static/chunks/33d69ezfcn-8u.js"
+b:"/_next/static/chunks/24nauffvcnt-t.js"
+c:"/_next/static/chunks/2xlrgfy113w6o.js"
+d:"/_next/static/chunks/2ff1d0lvd4se6.js"
+e:"LoadingBoundaryProvider"
+f:I[89908,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d"],"$e"]
+10:"$Sreact.fragment"
+11:"/_next/static/chunks/2vb536dbsm1t4.js"
+12:I[53912,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d","$11"],"default"]
+13:I[89908,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d"],"default"]
+14:I[81744,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d"],"default"]
+24:"ViewportBoundary"
+25:I[60875,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d"],"$24"]
+26:"MetadataBoundary"
+27:I[60875,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d"],"$26"]
+28:"$Sreact.suspense"
+29:I[57840,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d"],"IconMark"]
+:HL["/_next/static/chunks/2zarqe2mw_lfn.css","style"]
+16:X
+20:X
+20:C
+21:[["children",{"s":"__PAGE__","h":160,"d":{"r":"$L22","p":"$@23","v":null,"s":"$16"}}]]
+17:[["children",{"s":"wishlist","h":100,"d":{"r":["$","$Lf",null,{"loading":[["$","div","l",{"className":"space-y-4","children":[["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-7 w-32","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"grid grid-cols-2 gap-4 sm:grid-cols-3","children":[["$","div","0",{"className":"flex flex-col gap-2","children":[["$","div",null,{"className":"animate-pulse bg-muted aspect-square w-full rounded-lg","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-full","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-20","role":"status","aria-label":"로딩 중"}]]}],["$","div","1",{"className":"flex flex-col gap-2","children":[["$","div",null,{"className":"animate-pulse bg-muted aspect-square w-full rounded-lg","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-full","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-20","role":"status","aria-label":"로딩 중"}]]}],["$","div","2",{"className":"flex flex-col gap-2","children":["$L18","$L19","$L1a"]}],"$L1b","$L1c","$L1d"]}]]}],[],null],"children":"$L1e"}],"p":"$@1f","v":"$20","s":"$16"},"c":"$Q21"}]]
+1:[["children",{"s":"mypage","h":76,"d":{"r":["$","$Lf",null,{"loading":[["$","div","l",{"className":"space-y-6","children":[["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-8 w-32","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"grid grid-cols-2 gap-4 sm:grid-cols-3","children":[["$","div","0",{"className":"rounded-lg border bg-card p-6 space-y-3","children":[["$","div",null,{"className":"animate-pulse bg-muted h-10 w-10 rounded-md","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-20","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-8 w-12","role":"status","aria-label":"로딩 중"}]]}],["$","div","1",{"className":"rounded-lg border bg-card p-6 space-y-3","children":[["$","div",null,{"className":"animate-pulse bg-muted h-10 w-10 rounded-md","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-20","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-8 w-12","role":"status","aria-label":"로딩 중"}]]}],["$","div","2",{"className":"rounded-lg border bg-card p-6 space-y-3","children":[["$","div",null,{"className":"animate-pulse bg-muted h-10 w-10 rounded-md","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-20","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-8 w-12","role":"status","aria-label":"로딩 중"}]]}],["$","div","3",{"className":"rounded-lg border bg-card p-6 space-y-3","children":[["$","div",null,{"className":"animate-pulse bg-muted h-10 w-10 rounded-md","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-20","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-8 w-12","role":"status","aria-label":"로딩 중"}]]}],["$","div","4",{"className":"rounded-lg border bg-card p-6 space-y-3","children":[["$","div",null,{"className":"animate-pulse bg-muted h-10 w-10 rounded-md","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-20","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-8 w-12","role":"status","aria-label":"로딩 중"}]]}],["$","div","5",{"className":"rounded-lg border bg-card p-6 space-y-3","children":[["$","div",null,{"className":"animate-pulse bg-muted h-10 w-10 rounded-md","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-20","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-8 w-12","role":"status","aria-label":"로딩 중"}]]}]]}]]}],[],null],"children":["$","$10","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/2zarqe2mw_lfn.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/2vb536dbsm1t4.js","async":true}]],["$","$L12",null,{"children":["$","$L13",null,{"parallelRouterKey":"children","template":["$","$L14",null,{}]}]}]]}]}],"p":"$@15","v":null,"s":"$16"},"c":"$Q17"}]]
+0:{"t":{"t":{"s":"","h":28,"c":"$Q1"},"h":{"r":["$","$10","h",{"children":[null,["$","$L25",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L27",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$28",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"마이페이지 — 그누보드5"}],["$","meta","1",{"name":"description","content":"회원 정보, 주문, 포인트, 쿠폰, 활동 내역을 확인하세요."}],["$","meta","2",{"name":"application-name","content":"그누보드5"}],["$","link","3",{"rel":"manifest","href":"/manifest.webmanifest"}],["$","meta","4",{"name":"robots","content":"noindex, nofollow"}],["$","meta","5",{"property":"og:title","content":"그누보드5"}],["$","meta","6",{"property":"og:description","content":"상품 정보와 커뮤니티 이야기를 한곳에서 둘러보세요."}],["$","meta","7",{"property":"og:url","content":"http://localhost:3000"}],["$","meta","8",{"property":"og:site_name","content":"그누보드5"}],["$","meta","9",{"property":"og:locale","content":"ko_KR"}],["$","meta","10",{"property":"og:image","content":"http://localhost:3000/og-default.png"}],["$","meta","11",{"property":"og:image:width","content":"1200"}],["$","meta","12",{"property":"og:image:height","content":"630"}],["$","meta","13",{"property":"og:image:alt","content":"그누보드5"}],["$","meta","14",{"property":"og:type","content":"website"}],["$","meta","15",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","16",{"name":"twitter:title","content":"그누보드5"}],["$","meta","17",{"name":"twitter:description","content":"상품 정보와 커뮤니티 이야기를 한곳에서 둘러보세요."}],["$","meta","18",{"name":"twitter:image","content":"http://localhost:3000/og-default.png"}],["$","link","19",{"rel":"shortcut icon","href":"/icon-192.png"}],["$","link","20",{"rel":"icon","href":"/icon-192.png","type":"image/png","sizes":"192x192"}],["$","link","21",{"rel":"apple-touch-icon","href":"/icon-512.png","sizes":"512x512"}],["$","$L29","22",{}]]}]}],null]}],null]}],"p":"$@2a","v":null,"s":"$16"}},"u":"$@2b","b":"g5-circuit-static"}
+2c:I[14207,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d"],"ClientPageRoot"]
+2d:"/_next/static/chunks/3ugagr_0q5it_.js"
+2e:I[94163,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d","$11","$2d"],"default"]
+31:I[60875,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d"],"OutletBoundary"]
+18:["$","div",null,{"className":"animate-pulse bg-muted aspect-square w-full rounded-lg","role":"status","aria-label":"로딩 중"}]
+19:["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-full","role":"status","aria-label":"로딩 중"}]
+1a:["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-20","role":"status","aria-label":"로딩 중"}]
+1b:["$","div","3",{"className":"flex flex-col gap-2","children":[["$","div",null,{"className":"animate-pulse bg-muted aspect-square w-full rounded-lg","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-full","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-20","role":"status","aria-label":"로딩 중"}]]}]
+1c:["$","div","4",{"className":"flex flex-col gap-2","children":[["$","div",null,{"className":"animate-pulse bg-muted aspect-square w-full rounded-lg","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-full","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-20","role":"status","aria-label":"로딩 중"}]]}]
+1d:["$","div","5",{"className":"flex flex-col gap-2","children":[["$","div",null,{"className":"animate-pulse bg-muted aspect-square w-full rounded-lg","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-full","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-20","role":"status","aria-label":"로딩 중"}]]}]
+1e:["$","$10","c",{"children":[null,["$","$L13",null,{"parallelRouterKey":"children","template":["$","$L14",null,{}]}]]}]
+22:["$","$10","c",{"children":[["$","$L2c",null,{"Component":"$2e","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@2f","$@30"]}}],[["$","script","script-0",{"src":"/_next/static/chunks/3ugagr_0q5it_.js","async":true}]],["$","$L31",null,{"children":["$","$28",null,{"name":"Next.MetadataOutlet","children":"$@32"}]}]]}]
+2b:true
+16:300
+2f:{}
+30:"$22:props:children:0:props:serverProvidedParams:params"
+32:null
+16:C
+1f:"$undefined"
+15:"$undefined"
+2a:"$undefined"
+23:"$undefined"

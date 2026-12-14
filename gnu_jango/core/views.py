@@ -233,6 +233,61 @@ def _nextjs25_public_metadata_path(path):
     return "/" + clean_path
 
 
+def _rewrite_circuit_site_metadata(content, site_settings):
+    """Apply the configured site name to metadata baked into the shared Circuit export."""
+    site_name = str(site_settings.get("name") or "").strip()[:300]
+    if not site_name:
+        return content
+
+    default_name = "그누보드5"
+    safe_name = escape(site_name, quote=True)
+
+    def replace_site_name(value):
+        if value == default_name:
+            return safe_name
+        suffix = f" — {default_name}"
+        if value.endswith(suffix):
+            return value[: -len(default_name)] + safe_name
+        return value
+
+    def replace_title(match):
+        value = replace_site_name(match.group(2))
+        return f"{match.group(1)}{value}{match.group(3)}"
+
+    content = re.sub(
+        r"(<title\b[^>]*>)(.*?)(</title\s*>)",
+        replace_title,
+        content,
+        count=1,
+        flags=re.I | re.S,
+    )
+
+    def replace_meta(match):
+        tag = match.group(0)
+        meta_key = re.search(r"\b(?:name|property)\s*=\s*([\"'])(.*?)\1", tag, flags=re.I)
+        if not meta_key or meta_key.group(2).lower() not in {
+            "application-name",
+            "og:site_name",
+            "og:title",
+            "twitter:title",
+        }:
+            return tag
+
+        def replace_content(content_match):
+            value = replace_site_name(content_match.group(3))
+            return f"{content_match.group(1)}{content_match.group(2)}{value}{content_match.group(2)}"
+
+        return re.sub(
+            r"(\bcontent\s*=\s*)([\"'])(.*?)\2",
+            replace_content,
+            tag,
+            count=1,
+            flags=re.I | re.S,
+        )
+
+    return re.sub(r"<meta\b[^>]*>", replace_meta, content, flags=re.I)
+
+
 def _rewrite_nextjs25_runtime_config(content, request):
     origin = request.build_absolute_uri("/").rstrip("/")
     api_base_url = request.build_absolute_uri("/api/v1").rstrip("/")
@@ -280,6 +335,8 @@ def _rewrite_nextjs25_runtime_config(content, request):
     theme_settings = theme_settings_for(_nextjs_theme_name(), config.get_all())
     if theme_settings is not None:
         runtime_config["themeSettings"] = theme_settings
+        if theme_settings.get("theme") == "circuit":
+            content = _rewrite_circuit_site_metadata(content, theme_settings.get("site") or {})
     # The site's own menus and public boards: menus baked into the export at build time belong to
     # the build machine's database and point at boards other installations do not have.
     runtime_config["menus"] = site_menu_items(current_path, getattr(request, "user", None))

@@ -28,10 +28,18 @@ class ThemeFixture(TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
-        for name in ("nextjs_default", "handbook"):
+        for name in ("nextjs_default", "handbook", "circuit"):
+            metadata = (
+                '<head><title>상품 목록 — 그누보드5</title>'
+                '<meta name="description" content="상품 정보와 커뮤니티 이야기를 한곳에서 둘러보세요.">'
+                '<meta property="og:site_name" content="그누보드5">'
+                '<meta property="og:title" content="그누보드5"></head>'
+                if name == "circuit"
+                else ""
+            )
             write(
                 self.root / "theme" / name / "index.html",
-                f"<html>{name.upper()} HOME<script>window.__G5_NEXTJS25_CONFIG__ = Object.assign("
+                f"<html>{metadata}<body>{name.upper()} HOME<script>window.__G5_NEXTJS25_CONFIG__ = Object.assign("
                 '{"apiBaseUrl":"/api/v1"},window.__G5_NEXTJS25_CONFIG__ || {});</script></html>',
             )
             write(self.root / "theme" / name / "shop.html", f"<html>{name.upper()} SHOP</html>")
@@ -145,6 +153,15 @@ class ThemeChooserTests(ThemeFixture):
         self.assertEqual(themes["handbook"]["title"], "Handbook (매뉴얼)")
         self.assertIn("nextjs_default", themes)
 
+    def test_the_circuit_export_is_offered_with_its_own_title(self):
+        write(self.root / "theme" / "circuit" / "index.html", "<html>CIRCUIT HOME</html>")
+        from gnu_jango.config import theme_admin
+
+        themes = {theme["name"]: theme for theme in theme_admin._installed_themes()}
+
+        self.assertEqual(themes["circuit"]["title"], "Circuit (커뮤니티·쇼핑)")
+        self.assertIn("nextjs_default", themes)
+
     def test_the_admin_can_switch_the_site_to_it(self):
         from django.urls import reverse
 
@@ -156,8 +173,7 @@ class ThemeChooserTests(ThemeFixture):
 
 
 class ThemeSettingsTests(ThemeFixture):
-    """The handbook theme reads its manual group at run time: from the page's runtime config on a
-    static export and from /api/v1/settings on a server runtime. The default theme gets neither."""
+    """Theme-specific settings reach both static HTML and the public settings API."""
 
     def set_group(self, group):
         Config.objects.update_or_create(name="cf_docs_group", defaults={"value": group})
@@ -195,6 +211,30 @@ class ThemeSettingsTests(ThemeFixture):
         self.activate("handbook")
         value = APIClient().get("/api/v1/settings").json()["data"]["theme_settings"]
         self.assertEqual((value["theme"], value["docs"]["group"]), ("handbook", "manual"))
+
+        self.activate("nextjs_default")
+        self.assertIsNone(APIClient().get("/api/v1/settings").json()["data"]["theme_settings"])
+
+    def test_circuit_site_settings_reach_the_api_and_static_page_metadata(self):
+        from rest_framework.test import APIClient
+
+        Config.objects.update_or_create(name="cf_title", defaults={"value": "우리 가게"})
+        Config.objects.update_or_create(name="cf_company_name", defaults={"value": "우리 가게 주식회사"})
+        Config.objects.update_or_create(name="de_admin_company_tel", defaults={"value": "02-1234-5678"})
+        self.activate("circuit")
+
+        settings_value = APIClient().get("/api/v1/settings").json()["data"]["theme_settings"]
+        self.assertEqual(settings_value["theme"], "circuit")
+        self.assertEqual(settings_value["site"]["name"], "우리 가게")
+        self.assertEqual(settings_value["site"]["logoText"], "우리 가게")
+        self.assertEqual(settings_value["site"]["copyrightName"], "우리 가게 주식회사")
+        self.assertEqual(settings_value["site"]["customerCenterLines"], ["02-1234-5678"])
+
+        html = self.client.get("/").content.decode()
+        self.assertEqual(self.runtime_settings(html), settings_value)
+        self.assertIn("<title>상품 목록 — 우리 가게</title>", html)
+        self.assertIn('<meta property="og:site_name" content="우리 가게">', html)
+        self.assertIn('<meta property="og:title" content="우리 가게">', html)
 
         self.activate("nextjs_default")
         self.assertIsNone(APIClient().get("/api/v1/settings").json()["data"]["theme_settings"])
