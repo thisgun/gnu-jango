@@ -74,14 +74,18 @@ if SENTRY_DSN:
     import sentry_sdk
     from sentry_sdk.integrations.django import DjangoIntegration
 
+    from example.sentry_options import sentry_init_options
+
     sentry_sdk.init(
         dsn=SENTRY_DSN,
         integrations=[DjangoIntegration()],
-        environment=ENVIRONMENT,
-        traces_sample_rate=SENTRY_TRACES_SAMPLE_RATE,
-        profiles_sample_rate=SENTRY_PROFILES_SAMPLE_RATE,
-        send_default_pii=SENTRY_SEND_DEFAULT_PII,
-        include_local_variables=SENTRY_INCLUDE_LOCAL_VARIABLES,
+        **sentry_init_options(
+            environment=ENVIRONMENT,
+            traces_sample_rate=SENTRY_TRACES_SAMPLE_RATE,
+            profiles_sample_rate=SENTRY_PROFILES_SAMPLE_RATE,
+            send_default_pii=SENTRY_SEND_DEFAULT_PII,
+            include_local_variables=SENTRY_INCLUDE_LOCAL_VARIABLES,
+        ),
     )
 
 # ALLOWED_HOSTS = ['*', 'pythonanywhere.com', '.herokuapp.com']
