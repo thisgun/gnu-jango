@@ -14,7 +14,7 @@ Django==6.1.4
 django-simple-history==3.13.0
 django-unfold==0.110.1
 # CSV/Excel import-export resources for products, members, and order operations.
-django-import-export==4.4.6
+django-import-export==4.4.8
 django-debug-toolbar==8.0.0
 django-sekizai==4.1.0
 django-render-block==0.12
@@ -79,4 +79,4 @@ django-seed==0.3.1
 
 # S3-compatible media storage (not needed with MEDIA_STORAGE=local)
 django-storages[s3]==1.14.6
-boto3==1.44.18
+boto3==1.45.3
