@@ -9,7 +9,7 @@ Django==6.1.4
 django-simple-history==3.13.0
 django-unfold==0.110.1
 # CSV/Excel import-export resources for products, members, and order operations.
-django-import-export==4.4.6
+django-import-export==4.4.8
 django-debug-toolbar==8.0.0
 django-sekizai==4.1.0
 django-render-block==0.12
@@ -23,7 +23,7 @@ django_extensions==4.1
 bleach[css]==6.4.0
 cmarkgfm==2025.10.22
 pillow==13.0.0
-sorl-thumbnail==13.5.0
+sorl-thumbnail==13.5.1
 
 # Requests / sessions
 django_user_agents==0.4.0
@@ -44,7 +44,7 @@ six==1.17.0
 openpyxl==3.1.5
 
 # Storage / database
-dj-database-url==3.1.2
+dj-database-url==3.2.0
 # The binary wheel ships libpq, so it installs where no compiler or pg_config exists (the Vercel
 # Python build image); same `psycopg2` module and version as the source package it replaces.
 psycopg2-binary==2.9.13
