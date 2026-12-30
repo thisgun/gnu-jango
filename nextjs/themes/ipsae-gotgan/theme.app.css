@@ -1,0 +1,163 @@
+/* 앱 화면(게시판, 상품, 마이페이지, 로그인)의 색을 이 테마의 --gt-* 에 잇는다. 어두운 화면은 --gt-* 가 바뀌므로 따로 적지 않는다. */
+html:root,
+html:root[data-theme="gnu-dark"],
+html body[data-g5-theme-source="ipsae-gotgan"] :is(.solune-shop-page, .product-quick-add-dialog, .review-photo-dialog) {
+  --solune-page: var(--gt-surface);
+  --solune-surface: var(--gt-raised);
+  --solune-surface-soft: var(--gt-surface-2);
+  --solune-surface-tint: var(--gt-accent-soft);
+  --solune-text: var(--gt-ink);
+  --solune-text-soft: var(--gt-ink-2);
+  --solune-muted: var(--gt-line-strong);
+  --solune-muted-soft: var(--gt-line-strong);
+  --solune-border: var(--gt-line);
+  --solune-border-strong: var(--gt-line-strong);
+  --solune-primary: var(--gt-fill);
+  --solune-primary-hover: var(--gt-fill-hover);
+  --solune-primary-soft: var(--gt-accent-soft);
+  --solune-primary-ink: var(--gt-on-fill);
+  --solune-secondary: var(--gt-brand);
+  --solune-accent: var(--gt-accent);
+  --solune-danger: var(--gt-sale);
+  --solune-shadow-sm: none;
+  --solune-shadow-md: var(--gt-shadow);
+  --solune-shadow-lift: var(--gt-shadow-float);
+  --solune-radius-sm: var(--gt-radius-s);
+  --solune-radius-md: var(--gt-radius);
+  --solune-radius-lg: var(--gt-radius-l);
+  --solune-shell: 84rem; /* 껍데기의 안쪽 여백 2rem 을 더해 본문이 머리와 꼬리(--gt-wide)에 줄을 맞춘다 */
+  --solune-sidebar: 18.75rem;
+  --solune-header-height: var(--gt-header-h);
+  --solune-font: var(--gt-font);
+  --shop-mainbar-h: var(--gt-header-h);
+  --shop-mainbar-h-shrunk: var(--gt-header-h);
+
+  --ondam-ink: var(--gt-band); /* 흰 글자를 얹는 바탕이라 어두운 화면에서도 어둡다 */
+  --ondam-ink-soft: color-mix(in srgb, var(--gt-band) 80%, #fff);
+  --ondam-sale: var(--gt-sale);
+  --ondam-sale-hover: var(--gt-cta-hover);
+  --ondam-star: var(--gt-star);
+  --ondam-hairline: var(--gt-line);
+
+  --naver-green: var(--gt-fill);
+  --naver-green-hover: var(--gt-fill-hover);
+  --green-text: var(--gt-brand);
+  --naver-link: var(--gt-brand);
+  --naver-caption: var(--gt-line-strong);
+  --naver-fill: var(--gt-surface-2);
+  --surface-border: var(--gt-line);
+  --surface-hover: var(--gt-accent-soft);
+  --text-strong: var(--gt-ink);
+  --text-body: var(--gt-ink-2);
+  --text-soft: var(--gt-line-strong);
+  --shadow-card: none;
+  --shadow-card-hover: var(--gt-shadow-float);
+  --accent-bar: var(--gt-fill);
+
+  /* shadcn 은 HSL 세 값을 읽어 --gt-* 를 그대로 쓸 수 없다. theme.tokens.css 의 같은 색을 옮겨 적은 값이다 */
+  --background: 84 24% 96%;
+  --foreground: 140 20% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 140 20% 12%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 140 20% 12%;
+  --primary: 143 40% 28%;
+  --primary-accessible: 143 42% 21%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 93 27% 92%;
+  --secondary-foreground: 140 20% 12%;
+  --muted: 93 27% 92%;
+  --muted-foreground: 141 7% 38%;
+  --accent: 100 33% 88%;
+  --accent-foreground: 143 40% 28%;
+  --destructive: 17 74% 36%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 99 18% 85%;
+  --input: 99 18% 85%;
+  --ring: 143 40% 28%;
+  --radius: var(--gt-radius-s);
+}
+
+html:root[data-theme="gnu-dark"],
+html:root[data-theme="gnu-dark"] body[data-g5-theme-source="ipsae-gotgan"] :is(.solune-shop-page, .product-quick-add-dialog, .review-photo-dialog) {
+  --background: 158 22% 7%;
+  --foreground: 113 18% 91%;
+  --card: 153 20% 11%;
+  --card-foreground: 113 18% 91%;
+  --popover: 153 20% 11%;
+  --popover-foreground: 113 18% 91%;
+  --primary: 133 40% 69%;
+  --primary-accessible: 134 42% 80%;
+  --primary-foreground: 143 33% 8%;
+  --secondary: 150 18% 15%;
+  --secondary-foreground: 113 18% 91%;
+  --muted: 150 18% 15%;
+  --muted-foreground: 133 7% 62%;
+  --accent: 145 27% 18%;
+  --accent-foreground: 134 42% 80%;
+  --destructive: 19 81% 73%;
+  --destructive-foreground: 20 71% 8%;
+  --border: 150 15% 20%;
+  --input: 150 15% 20%;
+  --ring: 133 40% 69%;
+}
+
+/* daisyUI 의 색은 body 와 .solune-shop-page 에서 읽는다 */
+html body[data-g5-theme-source="ipsae-gotgan"],
+html body[data-g5-theme-source="ipsae-gotgan"] :is(.solune-shop-page, .product-quick-add-dialog, .review-photo-dialog) {
+  --color-base-100: var(--gt-raised);
+  --color-base-200: var(--gt-surface);
+  --color-base-300: var(--gt-line);
+  --color-base-content: var(--gt-ink);
+  --color-primary: var(--gt-fill);
+  --color-primary-content: var(--gt-on-fill);
+  --color-neutral: var(--gt-ink);
+  --color-neutral-content: var(--gt-surface);
+  --color-info: var(--gt-brand);
+  --color-info-content: var(--gt-on-fill);
+  --color-success: var(--gt-brand);
+  --color-success-content: var(--gt-on-fill);
+  --color-warning: var(--gt-cta);
+  --color-warning-content: var(--gt-on-cta);
+  --color-error: var(--gt-sale);
+  --color-error-content: var(--gt-on-sale);
+  --radius-selector: var(--gt-radius-s);
+  --radius-field: var(--gt-radius-s);
+  --radius-box: var(--gt-radius-l);
+}
+
+/* shadcn 이 --border 를 색으로 읽으므로 daisyUI 의 테두리 두께는 그 부품에만 준다 */
+body[data-g5-theme-source="ipsae-gotgan"] :is(.btn, .badge, .tab, .tabs, .menu, .card, .input, .checkbox, .radio, .toggle, .kbd, .drawer, .steps, .step) { --border: 1px; }
+
+body[data-g5-theme-source="ipsae-gotgan"] {
+  background: var(--gt-surface);
+  color: var(--gt-ink);
+  font-family: var(--gt-font);
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 카드와 입력 칸에 적힌 고정 회색 대신 테마의 선 색을 쓴다 */
+body[data-g5-theme-source="ipsae-gotgan"] :is([data-slot="card"], .auth-card) { border-color: var(--gt-line); }
+
+.gt-shell { display: flex; min-height: 100vh; flex-direction: column; }
+.gt-body { display: flex; flex: 1; flex-direction: column; }
+
+/* 쇼핑 레이아웃(app/shop/layout.tsx)이 제 꼬리를 함께 그린다. 이 테마는 어느 화면에서나 SiteFooter 하나만 보인다 */
+.solune-shop-page > .solune-shop-footer { display: none; }
+html body[data-g5-theme-source="ipsae-gotgan"] .solune-shop-page { min-height: 0; }
+
+/* 가게 본문도 머리와 꼬리에 줄을 맞춘다 */
+html body[data-g5-theme-source="ipsae-gotgan"] .solune-shop-page :is(.solune-shop-shell, .solune-shop-container) { width: min(100%, var(--solune-shell)); }
+@media (min-width: 640px) {
+  html body[data-g5-theme-source="ipsae-gotgan"] .solune-shop-page :is(.solune-shop-shell, .solune-shop-container) { padding-inline: 2rem; }
+}
+/* 배너의 좌우 단추는 가운데 높이에 두면 배너의 글과 단추를 가린다. 쪽수 위에 나란히 놓는다 */
+html body[data-g5-theme-source="ipsae-gotgan"] .solune-shop-page .solune-banner-nav {
+  --edge: max(1rem, calc(50% - min(100% - 4rem, var(--gt-wide)) / 2));
+  inset: auto var(--edge) 4.75rem auto;
+  transform: none;
+}
+html body[data-g5-theme-source="ipsae-gotgan"] .solune-shop-page .solune-banner-prev { right: calc(var(--edge) + 3.25rem); }
+html body[data-g5-theme-source="ipsae-gotgan"] .solune-shop-page :is(.solune-banner-caption-inner, .solune-banner-foot) { width: min(100% - var(--solune-banner-gutter) * 2, var(--gt-wide)); }
