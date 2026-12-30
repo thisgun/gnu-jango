@@ -1,37 +1,17 @@
 {
   "version": 2,
-  "generation": 64,
+  "generation": 65,
   "keepBuilds": 2,
   "files": [
-    {
-      "path": "_next/static/chunks/09yn-evcuuosy.css",
-      "sha256": "0cae933e609bd58b789054bf88a4321065206f005c53fc8ccad1db4d665f678d",
-      "retiredAt": 63
-    },
     {
       "path": "_next/static/chunks/0ik5rb42oh9xt.js",
       "sha256": "baccf19a9bd43a312d654fc2a6e8db55da6df06f94c19dc364213ca7dbf0bb0a",
       "retiredAt": 64
     },
     {
-      "path": "_next/static/chunks/0slylnvsm603e.js",
-      "sha256": "6a256609438eec63b562b59fc6e548408b2380d478c2ff35325df885fd12afe9",
-      "retiredAt": 63
-    },
-    {
-      "path": "_next/static/chunks/1-m75cl_gugmg.js",
-      "sha256": "4f8d7c93d3ea398c68ff8786ed0f8f25543ba1901928b9e23a283c25f1eec465",
-      "retiredAt": 63
-    },
-    {
-      "path": "_next/static/chunks/19ir6xm7f7k9d.js",
-      "sha256": "22e83522a16234086f14158c1b44d843804b37f061be575bf50bc389c4ae4e47",
-      "retiredAt": 63
-    },
-    {
-      "path": "_next/static/chunks/1fna4clbiy7eu.js",
-      "sha256": "ff3629b86fc996ea0e57e27d3271da1865e84120fc4d2446aac36d36c907ab73",
-      "retiredAt": 63
+      "path": "_next/static/chunks/0lyd0-qct6d8q.css",
+      "sha256": "3b1d4719112a3001e29452b637106d4a05d2685dfc9a918a4c8149df6e41327d",
+      "retiredAt": 65
     },
     {
       "path": "_next/static/chunks/28j3o343yv_7w.css",
@@ -57,11 +37,6 @@
       "path": "_next/static/chunks/3onj1-xgjmqrh.js",
       "sha256": "57da4d46d7bedec058e2913b64b6f7db6f355e6a4cca18a9dcaa475e613814bc",
       "retiredAt": 64
-    },
-    {
-      "path": "_next/static/chunks/3s6zijsetz9ax.js",
-      "sha256": "69a5b0bde49356cbd3c0fb10866c1d1cf877b061c0064b0cf0bd4633709ac5b1",
-      "retiredAt": 63
     }
   ]
 }

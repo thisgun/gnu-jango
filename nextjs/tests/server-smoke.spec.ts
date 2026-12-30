@@ -116,19 +116,48 @@ test('the copyright year is filled in by the browser, not the HTML', async ({ pa
   await expect(page.locator('.solune-shop-footer-copy')).toContainText(`© ${new Date().getFullYear()}`);
 });
 
+/** Average brightness (0-255) of what is painted. A background-color says nothing when the element is transparent. */
+async function paintedBrightness(page: Page, selector: string): Promise<number> {
+  const png = (await page.locator(selector).first().screenshot()).toString('base64');
+  return page.evaluate(async (data) => {
+    const bytes = Uint8Array.from(atob(data), (character) => character.charCodeAt(0));
+    const image = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+    const context = new OffscreenCanvas(1, 1).getContext('2d');
+    if (!context) throw new Error('no canvas');
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(image, 0, 0, 1, 1);
+    const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
+    return (red + green + blue) / 3;
+  }, png);
+}
+
 test('dark mode reaches the shop header and page', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
-  await page.goto('/shop/cart');
+  await page.goto('/shop/cart', { waitUntil: 'networkidle' });
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'gnu-dark');
   for (const selector of ['.solune-shop-page', 'header']) {
-    // The brightest channel of what is painted, so any dark palette passes.
-    const brightness = await page.locator(selector).first().evaluate((element) => {
-      const context = document.createElement('canvas').getContext('2d');
-      if (!context) throw new Error('no canvas');
-      context.fillStyle = getComputedStyle(element).backgroundColor;
-      context.fillRect(0, 0, 1, 1);
-      return Math.max(...context.getImageData(0, 0, 1, 1).data.slice(0, 3));
-    });
-    expect(brightness, selector).toBeLessThan(64);
+    expect(await paintedBrightness(page, selector), selector).toBeLessThan(80);
+  }
+});
+
+test('the shop menu stays readable over the brightest and darkest banners', async ({ page }) => {
+  for (const mode of ['light', 'dark']) {
+    for (const fill of ['white', 'black']) {
+      await page.unrouteAll();
+      await page.route('**/data/banner/**', (route) => route.fulfill({
+        contentType: 'image/svg+xml',
+        body: `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="920"><rect width="1920" height="920" fill="${fill}"/></svg>`,
+      }));
+      await page.goto('/shop');
+      await page.evaluate((value) => localStorage.setItem('theme', value), mode);
+      await page.reload({ waitUntil: 'networkidle' });
+      const link = page.locator('header nav a[href*="/shop/type-"]').first();
+      const text = await link.evaluate((element) => {
+        const [red, green, blue] = getComputedStyle(element).color.match(/[\d.]+/g)?.map(Number) ?? [];
+        return (red + green + blue) / 3;
+      });
+      const behind = await paintedBrightness(page, 'header nav a[href*="/shop/type-"]');
+      expect(Math.abs(text - behind), `${mode} mode, ${fill} banner`).toBeGreaterThan(90);
+    }
   }
 });

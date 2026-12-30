@@ -1171,81 +1171,28 @@ body[data-g5-theme-source="default"] .g5-default-header { display: contents; }
   border-bottom-color: transparent;
   box-shadow: none;
 }
+/* The banner can be any picture, so the header sits on a veil of the page colour, as the banner's own copy
+   does (.solune-banner-caption), and keeps its normal text colours in light and dark. */
 .solune-community-header.is-shop-home:not(.is-scrolled)::before {
-  background: transparent;
+  bottom: -2.5rem;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--solune-surface) 90%, transparent) 0%,
+    color-mix(in srgb, var(--solune-surface) 80%, transparent) 60%,
+    transparent 100%
+  );
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  pointer-events: none;
 }
-.solune-community-header.is-shop-home:not(.is-scrolled) .solune-shop-brand-logo {
-  filter: brightness(0) invert(1) drop-shadow(0 1px 3px rgb(0 0 0 / 56%));
-}
-.solune-community-header.is-shop-home.is-scrolled .solune-shop-brand-logo {
-  filter: none;
-}
-.solune-community-header.is-shop-home:not(.is-scrolled) :is(
-  .solune-shop-type-link,
-  .solune-shop-type-link:hover,
-  .solune-shop-type-link:focus-visible,
-  .solune-shop-type-link:last-child,
-  .solune-shop-type-link:last-child:hover,
-  .solune-shop-type-link:last-child:focus-visible
-) {
-  color: #ffffff;
-  text-shadow: 0 1px 3px rgb(0 0 0 / 58%);
-}
-.solune-community-header.is-shop-home:not(.is-scrolled) .solune-shop-category-trigger {
-  border-color: rgb(255 255 255 / 72%);
-  background: rgb(255 255 255 / 8%);
-  color: #ffffff;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 32%);
-  text-shadow: 0 1px 3px rgb(0 0 0 / 58%);
-}
-.solune-community-header.is-shop-home:not(.is-scrolled) .solune-shop-category-trigger:hover,
-.solune-community-header.is-shop-home:not(.is-scrolled) .solune-shop-category-trigger:focus-visible,
-.solune-community-header.is-shop-home:not(.is-scrolled) .solune-shop-category-dropdown[open] > .solune-shop-category-trigger {
-  border-color: #ffffff;
-  background: rgb(255 255 255 / 18%);
-  color: #ffffff;
-}
-.solune-community-header.is-shop-home:not(.is-scrolled) .solune-community-header-actions.is-shop :is(
-  .solune-shop-search-toggle,
-  .solune-shop-account-trigger,
-  .solune-shop-cart-trigger
-) {
-  border-color: rgb(255 255 255 / 62%);
-  color: #ffffff;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 28%);
-}
-.solune-community-header.is-shop-home:not(.is-scrolled) .solune-community-header-actions.is-shop :is(
-  .solune-shop-search-toggle,
-  .solune-shop-account-trigger,
-  .solune-shop-cart-trigger,
-  .solune-shop-drawer-toggle
-) svg {
-  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 70%));
-}
-.solune-community-header.is-shop-home:not(.is-scrolled) .solune-community-header-actions.is-shop :is(
-  .solune-shop-search-toggle:hover,
-  .solune-shop-search-toggle:focus-visible,
-  .solune-shop-account-trigger:hover,
-  .solune-shop-account-trigger:focus-visible,
-  .solune-shop-cart-trigger:hover,
-  .solune-shop-cart-trigger:focus-visible,
-  .solune-shop-drawer-toggle:hover,
-  .solune-shop-drawer-toggle:focus-visible
-) {
-  border-color: #ffffff;
-  background: rgb(255 255 255 / 14%);
-  color: #ffffff;
-}
-.solune-community-header.is-shop-home:not(.is-scrolled) .solune-shop-drawer-toggle {
-  color: #ffffff;
-  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 62%));
-}
+/* The sale red is the one colour that can fall below 4.5:1 on the veil over a dark picture. */
+.solune-community-header.is-shop-home:not(.is-scrolled) .solune-shop-type-link:last-child { color: var(--solune-text); }
 @media (max-width: 767px) {
   .solune-community-header-sticky:has(> .solune-community-header.is-shop-home) {
     margin-bottom: calc(-3.75rem - 1px);
   }
+  /* The banner copy starts right under the header here; the veil must not cover it. */
+  .solune-community-header.is-shop-home:not(.is-scrolled)::before { bottom: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .solune-community-header.is-shop-home {
