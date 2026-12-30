@@ -145,6 +145,20 @@ class ThemeChooserTests(ThemeFixture):
         self.assertEqual(themes["handbook"]["title"], "Handbook (매뉴얼)")
         self.assertIn("nextjs_default", themes)
 
+    def test_the_ipsae_gotgan_export_can_be_chosen_by_its_title(self):
+        from django.urls import reverse
+
+        from gnu_jango.config import theme_admin
+
+        write(self.root / "theme" / "ipsae-gotgan" / "index.html", "<html>IPSAE HOME</html>")
+        themes = {theme["name"]: theme for theme in theme_admin._installed_themes()}
+        self.assertEqual(themes["ipsae-gotgan"]["title"], "잎새곳간 (모임·가게)")
+
+        self.client.post(reverse("admin-theme-settings"), {"theme": "ipsae-gotgan"})
+        site_config.clear()
+        self.addCleanup(site_config.clear)
+        self.assertContains(self.client.get("/"), "IPSAE HOME")
+
     def test_the_admin_can_switch_the_site_to_it(self):
         from django.urls import reverse
 
