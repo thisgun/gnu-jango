@@ -233,7 +233,7 @@ body[data-g5-theme-source="default"] .g5-default-header { display: contents; }
 .solune-footer .solune-brand-logo { height: 30px; }
 .solune-community-drawer-brand .solune-brand-logo { height: 26px; }
 /* 로고 글자가 짙은 회색이라 어두운 바탕에서는 흰색으로 뒤집는다(원본 테마 서랍과 같은 방식). */
-:root[data-solune-theme="dark"] .solune-brand-logo { filter: brightness(0) invert(1); opacity: 0.92; }
+:root[data-theme="gnu-dark"] .solune-brand-logo { filter: brightness(0) invert(1); opacity: 0.92; }
 .solune-brand-name {
   font-size: 1.05rem;
   font-weight: 900;
@@ -817,7 +817,7 @@ body[data-g5-theme-source="default"] .g5-default-header { display: contents; }
 }
 
 .g5-default-header:has(.solune-shop-utility) .solune-community-service-link-active::after {
-  background: #1b1a17;
+  background: var(--solune-text);
 }
 .g5-default-header:has(.solune-community-header-actions.is-shop) .solune-shop-brand-logo {
   width: auto;
@@ -851,11 +851,11 @@ body[data-g5-theme-source="default"] .g5-default-header { display: contents; }
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  border: 1px solid #1b1a17;
+  border: 1px solid var(--solune-text);
   border-radius: 0;
   padding: 0 0.65rem;
-  background: #ffffff;
-  color: #1b1a17;
+  background: var(--solune-surface);
+  color: var(--solune-text);
   box-shadow: none;
   font-family: inherit;
   font-size: 0.8125rem;
@@ -868,9 +868,9 @@ body[data-g5-theme-source="default"] .g5-default-header { display: contents; }
 .solune-shop-category-trigger:hover,
 .solune-shop-category-trigger:focus-visible,
 .solune-shop-category-dropdown[open] > .solune-shop-category-trigger {
-  border-color: #1b1a17;
-  background: #1b1a17;
-  color: #ffffff;
+  border-color: var(--solune-text);
+  background: var(--solune-text);
+  color: var(--solune-surface);
   outline: 0;
 }
 .solune-shop-type-nav {
@@ -891,9 +891,9 @@ body[data-g5-theme-source="default"] .g5-default-header { display: contents; }
 }
 .solune-shop-type-link:hover,
 .solune-shop-type-link:focus-visible { color: var(--solune-primary); }
-.solune-shop-type-link:last-child { color: #b6543a; }
+.solune-shop-type-link:last-child { color: var(--ondam-sale, #b6543a); }
 .solune-shop-type-link:last-child:hover,
-.solune-shop-type-link:last-child:focus-visible { color: #8f3d29; }
+.solune-shop-type-link:last-child:focus-visible { color: var(--ondam-sale-hover, #8f3d29); }
 
 .solune-community-header-actions.is-shop { gap: 0.5625rem; }
 .solune-community-header-actions.is-shop > div:first-child { gap: 0.5625rem; }
@@ -931,7 +931,7 @@ body[data-g5-theme-source="default"] .g5-default-header { display: contents; }
 }
 .solune-community-header-actions.is-shop .solune-shop-account-action { width: auto; }
 .g5-default-header:has(.solune-community-header-actions.is-shop) .solune-shop-drawer-toggle {
-  color: #1b1a17;
+  color: var(--solune-text);
 }
 .solune-community-header-actions.is-shop .solune-shop-cart-trigger .solune-shop-cart-count {
   top: -3px;

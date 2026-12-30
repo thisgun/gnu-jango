@@ -696,7 +696,7 @@ body[data-g5-theme-source="ipsae-gotgan"] .solune-shop-page {
     object-fit: contain;
     mix-blend-mode: multiply;
   }
-  :root[data-solune-theme="dark"] & .shop-pay-method-icon {
+  :root[data-theme="gnu-dark"] & .shop-pay-method-icon {
     box-sizing: content-box;
     padding: 3px 4px;
     border-radius: 7px;
@@ -713,9 +713,9 @@ body[data-g5-theme-source="ipsae-gotgan"] .solune-shop-page {
   }
   .shop-pay-method--brand { justify-content: center; }
   .shop-pay-method--brand .shop-pay-method-logo { mix-blend-mode: multiply; }
-  :root[data-solune-theme="dark"] & .shop-pay-method--brand .shop-pay-method-logo { mix-blend-mode: normal; }
-  :root[data-solune-theme="dark"] & .shop-pay-method--brand { background: #fff; }
-  :root[data-solune-theme="dark"] & .shop-pay-method--brand[aria-pressed="true"] { background: #f1f0ec; }
+  :root[data-theme="gnu-dark"] & .shop-pay-method--brand .shop-pay-method-logo { mix-blend-mode: normal; }
+  :root[data-theme="gnu-dark"] & .shop-pay-method--brand { background: #fff; }
+  :root[data-theme="gnu-dark"] & .shop-pay-method--brand[aria-pressed="true"] { background: #f1f0ec; }
   @media (prefers-reduced-motion: reduce) {
     .shop-pay-method-icon { transition: none; }
   }
@@ -889,8 +889,8 @@ body[data-g5-theme-source="ipsae-gotgan"] .mypage-profile-details > .collapse-ti
 body[data-g5-theme-source="ipsae-gotgan"] .wishlist-actions > button { flex: 0 0 auto; }
 body[data-g5-theme-source="ipsae-gotgan"] .mypage-qa-search button[type="submit"] { border-color: #9aa3af; background: #f3f4f6; color: #111827; }
 body[data-g5-theme-source="ipsae-gotgan"] .mypage-qa-search button[type="submit"]:hover { border-color: #6b7280; background: #e5e7eb; color: #111827; }
-:is(:root.dark, :root[data-solune-theme="dark"], :root[data-theme="gnu-dark"]) body[data-g5-theme-source="ipsae-gotgan"] .mypage-qa-search button[type="submit"] { border-color: #4b5563; background: #27272a; color: #f8fafc; }
-:is(:root.dark, :root[data-solune-theme="dark"], :root[data-theme="gnu-dark"]) body[data-g5-theme-source="ipsae-gotgan"] .mypage-qa-search button[type="submit"]:hover { border-color: #6b7280; background: #3f3f46; }
+:root[data-theme="gnu-dark"] body[data-g5-theme-source="ipsae-gotgan"] .mypage-qa-search button[type="submit"] { border-color: #4b5563; background: #27272a; color: #f8fafc; }
+:root[data-theme="gnu-dark"] body[data-g5-theme-source="ipsae-gotgan"] .mypage-qa-search button[type="submit"]:hover { border-color: #6b7280; background: #3f3f46; }
 
 /* solune-theme.board-gallery.css */
 body[data-g5-theme-source="ipsae-gotgan"] .board-list-page .gallery-selbar { order: 5; }
@@ -1361,7 +1361,7 @@ body[data-g5-theme-source="ipsae-gotgan"] .recent-page {
   --recent-amber-bg: #fff4d1;
   --recent-cols: 88px 108px minmax(0, 1fr) 152px 68px;
 }
-:root[data-solune-theme="dark"] body[data-g5-theme-source="ipsae-gotgan"] .recent-page {
+:root[data-theme="gnu-dark"] body[data-g5-theme-source="ipsae-gotgan"] .recent-page {
   --recent-amber: #f0d089;
   --recent-amber-bg: #3a2f12;
 }

@@ -408,7 +408,7 @@ body[data-g5-theme-source="default"] .recent-page {
   --recent-amber-bg: #fff4d1;
   --recent-cols: 88px 108px minmax(0, 1fr) 152px 68px;
 }
-:root[data-solune-theme="dark"] body[data-g5-theme-source="default"] .recent-page {
+:root[data-theme="gnu-dark"] body[data-g5-theme-source="default"] .recent-page {
   --recent-amber: #f0d089;
   --recent-amber-bg: #3a2f12;
 }

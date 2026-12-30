@@ -45,7 +45,7 @@ body .solune-shop-page .shop-display-grid[data-shop-grid]:not([data-view="list"]
 
 /* --- 올린 로고 ----------------------------------------------------------- */
 /* 기본 로고(짙은 회색 글자)는 어두운 모드에서 흰색으로 뒤집지만, 올린 로고는 제 색 그대로 둔다. */
-:root[data-solune-theme="dark"] .solune-brand-logo.solune-brand-logo--uploaded { filter: none; opacity: 1; }
+:root[data-theme="gnu-dark"] .solune-brand-logo.solune-brand-logo--uploaded { filter: none; opacity: 1; }
 .solune-brand-logo--uploaded { max-width: min(240px, 52vw); object-fit: contain; object-position: left center; }
 .solune-brand-picture { display: contents; }
 .solune-shop-page .solune-shop-footer-logo { display: block; width: auto; max-width: min(240px, 70vw); height: 36px; object-fit: contain; object-position: left center; }

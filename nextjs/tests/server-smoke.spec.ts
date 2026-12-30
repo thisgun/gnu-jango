@@ -115,3 +115,20 @@ test('the copyright year is filled in by the browser, not the HTML', async ({ pa
   await page.goto('/shop');
   await expect(page.locator('.solune-shop-footer-copy')).toContainText(`© ${new Date().getFullYear()}`);
 });
+
+test('dark mode reaches the shop header and page', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
+  await page.goto('/shop/cart');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'gnu-dark');
+  for (const selector of ['.solune-shop-page', 'header']) {
+    // The brightest channel of what is painted, so any dark palette passes.
+    const brightness = await page.locator(selector).first().evaluate((element) => {
+      const context = document.createElement('canvas').getContext('2d');
+      if (!context) throw new Error('no canvas');
+      context.fillStyle = getComputedStyle(element).backgroundColor;
+      context.fillRect(0, 0, 1, 1);
+      return Math.max(...context.getImageData(0, 0, 1, 1).data.slice(0, 3));
+    });
+    expect(brightness, selector).toBeLessThan(64);
+  }
+});
