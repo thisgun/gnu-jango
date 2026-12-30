@@ -1,8 +1,8 @@
-:HL["/_next/static/chunks/0ysryj1h84w-q.css","style"]
-:HL["/_next/static/chunks/28j3o343yv_7w.css","style"]
+:HL["/_next/static/chunks/3tmu96kbhnwdy.css","style"]
+:HL["/_next/static/chunks/3tbrakshlc52-.css","style"]
 :HL["/_next/static/chunks/0uija019tgc-z.css","style"]
 :HC["/",""]
 3:[["children",{"s":"__PAGE__","h":160}]]
-2:[["children",{"s":{"n":"bo_table","t":"d","k":"__g5_static__","s":[]},"h":65636,"c":"$Q3"}]]
-1:[["children",{"s":"boards","h":131148,"c":"$Q2"}]]
-0:{"b":"g5-nextjs25-static","t":{"t":{"s":"","h":131100,"c":"$Q1"}}}
+2:[["children",{"s":{"n":"bo_table","t":"d","k":"__g5_static__","s":[]},"h":131172,"c":"$Q3"}]]
+1:[["children",{"s":"boards","h":262220,"c":"$Q2"}]]
+0:{"b":"g5-nextjs25-static","t":{"t":{"s":"","h":262172,"c":"$Q1"}}}

@@ -31,5 +31,5 @@ body[data-g5-theme-source="default"] .wishlist-actions > button { flex: 0 0 auto
    테마 파랑 바탕 위 짙은 글자라 글자가 묻힌다. 공용 단추(components/ui/button)는 건드리지 않고 이 검색 줄에서만 맞춘다. */
 body[data-g5-theme-source="default"] .mypage-qa-search button[type="submit"] { border-color: #9aa3af; background: #f3f4f6; color: #111827; }
 body[data-g5-theme-source="default"] .mypage-qa-search button[type="submit"]:hover { border-color: #6b7280; background: #e5e7eb; color: #111827; }
-:is(:root.dark, :root[data-solune-theme="dark"], :root[data-theme="gnu-dark"]) body[data-g5-theme-source="default"] .mypage-qa-search button[type="submit"] { border-color: #4b5563; background: #27272a; color: #f8fafc; }
-:is(:root.dark, :root[data-solune-theme="dark"], :root[data-theme="gnu-dark"]) body[data-g5-theme-source="default"] .mypage-qa-search button[type="submit"]:hover { border-color: #6b7280; background: #3f3f46; }
+:root[data-theme="gnu-dark"] body[data-g5-theme-source="default"] .mypage-qa-search button[type="submit"] { border-color: #4b5563; background: #27272a; color: #f8fafc; }
+:root[data-theme="gnu-dark"] body[data-g5-theme-source="default"] .mypage-qa-search button[type="submit"]:hover { border-color: #6b7280; background: #3f3f46; }

@@ -119,7 +119,7 @@ export function ShopOrderListCard({ order }: { order: ShopOrder }) {
             <p
               className={cn(
                 "mt-0.5 font-semibold",
-                misuPrice > 0 && "text-red-600"
+                misuPrice > 0 && "text-red-600 dark:text-red-400"
               )}
             >
               {formatPrice(misuPrice)}

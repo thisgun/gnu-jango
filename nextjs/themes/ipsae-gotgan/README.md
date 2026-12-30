@@ -50,6 +50,7 @@ node scripts/generate-theme-app-css.mjs ipsae-gotgan
 | `desktop-nav.tsx` · `menu-drawer.tsx` · `search-dialog.tsx` · `nav-link.tsx` | 펼침 메뉴, 서랍, 검색 창 |
 | `use-site-data.ts` | 메뉴, 상품 분류, 공개 설정, 새 공지를 읽는 훅 |
 | `home.tsx` · `home-content.tsx` · `home-data.ts` | 첫 화면. 고르고 줄 세우는 규칙은 `home-data.ts` 에 있다 |
+| `scroll-reveal.ts` | 스크롤할 때 구역이 떠오르는 효과. 움직임 줄이기를 켠 사람에게는 나오지 않는다 |
 | `login-card.tsx` · `poll-box.tsx` · `art.tsx` | 로그인 카드, 설문, 창가 그림과 로고 |
 | `theme.tokens.css` | 색, 간격, 모서리(밝은 화면과 어두운 화면) |
 | `theme.app.css` | 앱 화면의 토큰(`--solune-*`, shadcn, daisyUI)을 위의 색에 잇는다 |

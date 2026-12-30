@@ -88,15 +88,10 @@
 }
 
 /* Dark values mirror the reference site's html[data-theme="dark"] block.
-   Two entry points, because the app pins next-themes to light
-   (src/app/layout.tsx, forcedTheme="light") and never sets `.dark`:
-   - `:root.dark` — used automatically if that pin is ever lifted.
-   - `:root[data-solune-theme="dark"]` — what this theme's own header swap
-     sets, mirroring the reference site's localStorage key `solune-theme`.
-   Overriding the variables (rather than relying on the `.dark` class) is what
-   makes shadcn and daisyUI components follow along, since both read them. */
-:root.dark,
-:root[data-solune-theme="dark"],
+   next-themes sets data-theme="gnu-dark" (src/app/layout.tsx); it is the only
+   dark switch the app has, so every dark rule must use this selector.
+   Overriding the variables is what makes shadcn and daisyUI components follow
+   along, since both read them. */
 :root[data-theme="gnu-dark"] {
   color-scheme: dark;
   --solune-page: #0b1220;
@@ -114,6 +109,7 @@
   --solune-primary-ink: #0b1220;
   --solune-secondary: #aab8ff;
   --solune-accent: #a9bfff;
+  --solune-danger: #f08a90;
   --solune-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.24);
   --solune-shadow-md: 0 18px 42px rgba(0, 0, 0, 0.26);
   --solune-shadow-lift: 0 10px 22px -8px rgba(0, 0, 0, 0.6);
@@ -179,8 +175,6 @@ body[data-g5-theme-source="default"] {
   overflow-wrap: anywhere;
 }
 
-:root.dark body[data-g5-theme-source="default"],
-:root[data-solune-theme="dark"] body[data-g5-theme-source="default"],
 :root[data-theme="gnu-dark"] body[data-g5-theme-source="default"] {
   --color-base-100: #182235;
   --color-base-200: #0b1220;
@@ -190,37 +184,34 @@ body[data-g5-theme-source="default"] {
   --color-primary-content: #0b1220;
   --color-neutral: #edf2ff;
   --color-neutral-content: #0b1220;
+  --color-error: #f08a90;
+  --color-error-content: #0b1220;
 }
 
 /* 앱의 공용 컨트롤은 밝은 값을 유틸리티로 못박아 둔다(input/textarea/select/드롭다운의 bg-white,
    text-[#333], border-[#dadce0]; 배지 outline 의 bg-white; 로그인 상자의 bg-[#fbfcfb]).
-   앱 자체는 다크 모드를 열지 않으니 거기선 문제가 없지만, 이 테마의 다크에서는 흰 칸에
+   그대로 두면 어두운 화면에서는 흰 칸에
    흰 글자가 된다(입력 글자 대비 1.1:1). 앱 컴포넌트를 건드리지 않고 여기서 되돌린다 —
    선택자가 유틸리티(클래스 하나)보다 무거워 그냥 이긴다. */
-:root.dark body[data-g5-theme-source="default"] :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select, [data-slot="select-trigger"], [data-slot="select-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]),
-:root[data-solune-theme="dark"] body[data-g5-theme-source="default"] :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select, [data-slot="select-trigger"], [data-slot="select-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]) {
+:root[data-theme="gnu-dark"] body[data-g5-theme-source="default"] :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select, [data-slot="select-trigger"], [data-slot="select-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]) {
   background-color: var(--solune-surface);
   border-color: var(--solune-border-strong);
   color: var(--solune-text);
 }
-:root.dark body[data-g5-theme-source="default"] :is(input, textarea)::placeholder,
-:root[data-solune-theme="dark"] body[data-g5-theme-source="default"] :is(input, textarea)::placeholder {
+:root[data-theme="gnu-dark"] body[data-g5-theme-source="default"] :is(input, textarea)::placeholder {
   color: var(--solune-muted);
 }
-:root.dark body[data-g5-theme-source="default"] :is([data-slot="badge"].bg-white, .bg-\[\#fbfcfb\]),
-:root[data-solune-theme="dark"] body[data-g5-theme-source="default"] :is([data-slot="badge"].bg-white, .bg-\[\#fbfcfb\]) {
+:root[data-theme="gnu-dark"] body[data-g5-theme-source="default"] :is([data-slot="badge"].bg-white, .bg-\[\#fbfcfb\]) {
   background-color: var(--solune-surface-soft);
   border-color: var(--solune-border);
 }
 /* 카드(ui/card.tsx)도 테두리를 밝은 border-[#e9ebee] 로 못박아 두어 다크에서는 흰 줄로 보인다(게시판 목록 카드의
    좌우 · 댓글 카드 둘레). 다크에서만 테마 테두리 색으로 — 밝은 모드는 원래 색 그대로 둔다. */
-:root.dark body[data-g5-theme-source="default"] :is([data-slot="card"], .card-surface),
-:root[data-solune-theme="dark"] body[data-g5-theme-source="default"] :is([data-slot="card"], .card-surface) {
+:root[data-theme="gnu-dark"] body[data-g5-theme-source="default"] :is([data-slot="card"], .card-surface) {
   border-color: var(--solune-border);
 }
 /* 로그인·가입 폼이 제목 글자를 text-[#202124] 로 못박는다(7곳). 다크에선 검정 위 검정. */
-:root.dark body[data-g5-theme-source="default"] .text-\[\#202124\],
-:root[data-solune-theme="dark"] body[data-g5-theme-source="default"] .text-\[\#202124\] {
+:root[data-theme="gnu-dark"] body[data-g5-theme-source="default"] .text-\[\#202124\] {
   color: var(--solune-text);
 }
 

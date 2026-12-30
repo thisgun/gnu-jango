@@ -74,15 +74,18 @@ export function findBoard(boards: NavigationBoard[] | undefined, table: string):
 
 function useWriteHref(boards: NavigationBoard[] | undefined, isShop: boolean): string | null {
   const [isConfirmed, setIsConfirmed] = useState(false);
+  // 첫 렌더의 undefined 는 아직 읽지 않았다는 뜻이다. 그때 물어보면 목록에 답이 있어도 요청이 나간다.
+  const [isReady, setIsReady] = useState(false);
+  useEffect(() => setIsReady(true), []);
   const found = findBoard(boards, WRITE_BOARD);
   useEffect(() => {
-    if (isShop || found !== "unknown") return;
+    if (!isReady || isShop || found !== "unknown") return;
     let active = true;
     void getBoard(WRITE_BOARD).then((board) => {
       if (active) setIsConfirmed(board !== null);
     });
     return () => { active = false; };
-  }, [isShop, found]);
+  }, [isReady, isShop, found]);
   const canLink = !isShop && (found === "listed" || (found === "unknown" && isConfirmed));
   return canLink ? g5ShortHref(`/boards/${WRITE_BOARD}/write`) : null;
 }

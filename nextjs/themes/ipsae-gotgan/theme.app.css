@@ -1,7 +1,8 @@
 /* 앱 화면(게시판, 상품, 마이페이지, 로그인)의 색을 이 테마의 --gt-* 에 잇는다. 어두운 화면은 --gt-* 가 바뀌므로 따로 적지 않는다. */
 html:root,
 html:root[data-theme="gnu-dark"],
-html body[data-g5-theme-source="ipsae-gotgan"] :is(.solune-shop-page, .product-quick-add-dialog, .review-photo-dialog) {
+html body[data-g5-theme-source="ipsae-gotgan"] :is(.solune-shop-page, .product-quick-add-dialog, .review-photo-dialog),
+html:root[data-theme="gnu-dark"] body[data-g5-theme-source="ipsae-gotgan"] :is(.solune-shop-page, .product-quick-add-dialog, .review-photo-dialog) {
   --solune-page: var(--gt-surface);
   --solune-surface: var(--gt-raised);
   --solune-surface-soft: var(--gt-surface-2);
@@ -104,7 +105,8 @@ html:root[data-theme="gnu-dark"] body[data-g5-theme-source="ipsae-gotgan"] :is(.
 
 /* daisyUI 의 색은 body 와 .solune-shop-page 에서 읽는다 */
 html body[data-g5-theme-source="ipsae-gotgan"],
-html body[data-g5-theme-source="ipsae-gotgan"] :is(.solune-shop-page, .product-quick-add-dialog, .review-photo-dialog) {
+html body[data-g5-theme-source="ipsae-gotgan"] :is(.solune-shop-page, .product-quick-add-dialog, .review-photo-dialog),
+html:root[data-theme="gnu-dark"] body[data-g5-theme-source="ipsae-gotgan"] :is(.solune-shop-page, .product-quick-add-dialog, .review-photo-dialog) {
   --color-base-100: var(--gt-raised);
   --color-base-200: var(--gt-surface);
   --color-base-300: var(--gt-line);
@@ -153,11 +155,4 @@ html body[data-g5-theme-source="ipsae-gotgan"] .solune-shop-page :is(.solune-sho
 @media (min-width: 640px) {
   html body[data-g5-theme-source="ipsae-gotgan"] .solune-shop-page :is(.solune-shop-shell, .solune-shop-container) { padding-inline: 2rem; }
 }
-/* 배너의 좌우 단추는 가운데 높이에 두면 배너의 글과 단추를 가린다. 쪽수 위에 나란히 놓는다 */
-html body[data-g5-theme-source="ipsae-gotgan"] .solune-shop-page .solune-banner-nav {
-  --edge: max(1rem, calc(50% - min(100% - 4rem, var(--gt-wide)) / 2));
-  inset: auto var(--edge) 4.75rem auto;
-  transform: none;
-}
-html body[data-g5-theme-source="ipsae-gotgan"] .solune-shop-page .solune-banner-prev { right: calc(var(--edge) + 3.25rem); }
-html body[data-g5-theme-source="ipsae-gotgan"] .solune-shop-page :is(.solune-banner-caption-inner, .solune-banner-foot) { width: min(100% - var(--solune-banner-gutter) * 2, var(--gt-wide)); }
+html body[data-g5-theme-source="ipsae-gotgan"] .solune-shop-page .solune-shop-banner { --solune-banner-column: var(--gt-wide); }
