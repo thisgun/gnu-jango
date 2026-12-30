@@ -105,3 +105,13 @@ for (const route of routes) {
     expect(problems).toEqual([]);
   });
 }
+
+// The static themes are built once and served for years: a year in the HTML stops matching the browser on New Year's Day.
+test('the copyright year is filled in by the browser, not the HTML', async ({ page, request }) => {
+  for (const path of ['/', '/shop']) {
+    const html = (await (await request.get(path)).text()).replaceAll('<!-- -->', '');
+    expect(html, path).not.toMatch(/©\s*\d{4}/);
+  }
+  await page.goto('/shop');
+  await expect(page.locator('.solune-shop-footer-copy')).toContainText(`© ${new Date().getFullYear()}`);
+});
