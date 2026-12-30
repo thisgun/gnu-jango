@@ -118,15 +118,24 @@ test.describe("잎새곳간 화면", () => {
   test("구역은 내릴 때도 올릴 때도 화면에 들어오면 떠오른다", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.addInitScript(() => {
-      document.addEventListener("animationstart", ({ animationName, target }) => {
-        if (animationName !== "gt-reveal-in" || !(target instanceof HTMLElement)) return;
-        target.dataset.plays = String(Number(target.dataset.plays ?? 0) + 1);
-      }, true);
+      const { animate } = Element.prototype;
+      Element.prototype.animate = function (keyframes, options) {
+        if (typeof options === "object" && options.id === "gt-reveal-in") {
+          this.setAttribute("data-plays", String(Number(this.getAttribute("data-plays") ?? 0) + 1));
+        }
+        return animate.call(this, keyframes, options);
+      };
     });
     await page.goto("/shop");
     await page.locator(".gt-side").getByRole("link", { name: "모임" }).click();
     const faq = page.locator(".gt-faq__list");
     await expect(faq).toHaveCSS("opacity", "0");
+    // 늦게 온 내용이 위에 끼어들면 구역이 화면 밖으로 밀려나 다시 숨는다. 높이가 멈춘 뒤에 내린다.
+    await page.waitForFunction(async () => {
+      const height = document.documentElement.scrollHeight;
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      return document.documentElement.scrollHeight === height;
+    });
 
     await faq.scrollIntoViewIfNeeded();
     await expect(faq).toHaveAttribute("data-plays", "1");
@@ -142,11 +151,21 @@ test.describe("잎새곳간 화면", () => {
     await expect(photos).toHaveCSS("opacity", "1");
   });
 
+  test("서버가 그린 화면을 이어받을 때 어긋났다는 오류가 없다", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", ({ message }) => errors.push(message));
+    page.on("console", (message) => {
+      if (message.type() === "error" && /hydrat/i.test(message.text())) errors.push(message.text().slice(0, 200));
+    });
+    for (const path of ["/", "/shop"]) await page.goto(path, { waitUntil: "networkidle" });
+    expect(errors).toEqual([]);
+  });
+
   test("움직임을 줄인 사람에게는 처음부터 다 보인다", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await expect(page.locator(".gt-faq__list")).toHaveCSS("opacity", "1");
-    await expect(page.locator("html")).not.toHaveAttribute("data-reveal-ready");
+    expect(await page.evaluate(() => document.getAnimations().filter(({ id }) => id === "gt-reveal-in").length)).toBe(0);
   });
 
   test("꼬리는 가게에서도 하나만 보인다", async ({ page }) => {
