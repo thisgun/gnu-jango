@@ -1,16 +1,16 @@
 2:"/_next/static/chunks/40p6luo9qb-7k.js"
-3:"/_next/static/chunks/0oyw_deq__w3y.js"
-4:"/_next/static/chunks/0hd43vl27a3d2.js"
-5:"/_next/static/chunks/10kwdqv6ljzax.js"
-6:"/_next/static/chunks/2s6ghjvhq_4x_.js"
-7:"/_next/static/chunks/3xw1o4-6osz7e.js"
-8:"/_next/static/chunks/1leczpue670bx.js"
-9:"/_next/static/chunks/29y4xb9a6qz2m.js"
-a:"/_next/static/chunks/1w1vlmyk52h33.js"
+3:"/_next/static/chunks/22t-x5zli08bt.js"
+4:"/_next/static/chunks/1plbrh-5itx27.js"
+5:"/_next/static/chunks/2tisqjhn11vr2.js"
+6:"/_next/static/chunks/3xw1o4-6osz7e.js"
+7:"/_next/static/chunks/2wski7mzx_az2.js"
+8:"/_next/static/chunks/10kwdqv6ljzax.js"
+9:"/_next/static/chunks/1q2xi83vdrni7.js"
+a:"/_next/static/chunks/3um4ptfnkc-qh.js"
 b:"/_next/static/chunks/3gx81ege2ff5-.js"
-c:"/_next/static/chunks/2wski7mzx_az2.js"
-d:"/_next/static/chunks/16lk2hy00-ptw.js"
-e:"/_next/static/chunks/20_9l5dfu-75q.js"
+c:"/_next/static/chunks/40x3gjt42f-ky.js"
+d:"/_next/static/chunks/1_wc7of_ckm1d.js"
+e:"/_next/static/chunks/16lk2hy00-ptw.js"
 f:"LoadingBoundaryProvider"
 10:I[90126,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d","$e"],"$f"]
 1a:"$Sreact.fragment"
@@ -29,9 +29,9 @@ f:"LoadingBoundaryProvider"
 28:I[51119,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d","$e","$27"],"default"]
 29:I[96882,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d","$e"],"default"]
 2a:I[33039,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d","$e"],"ShopFooter"]
-2b:"/_next/static/chunks/178egyyda86xn.js"
+2b:"/_next/static/chunks/446q5inrq3jld.js"
 2c:"/_next/static/chunks/1iwkov7d8dpqt.js"
-2d:"/_next/static/chunks/08vm6p5eqagdz.js"
+2d:"/_next/static/chunks/2k82lv03lgb3y.js"
 2e:I[83402,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d","$e","$2b","$2c","$2d"],"ShopHomeBanners"]
 2f:"ShopHomeCategories"
 30:I[3995,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d","$e","$2b","$2c","$2d"],"$2f"]
@@ -49,7 +49,7 @@ f:"LoadingBoundaryProvider"
 12:["$","div","7",{"className":"flex flex-col gap-2","children":[["$","div",null,{"className":"animate-pulse bg-muted aspect-square w-full rounded-lg","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-3 w-16","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-full","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-20","role":"status","aria-label":"로딩 중"}]]}]
 13:["$","section","1",{"className":"py-8","children":[["$","div",null,{"className":"mb-4 flex items-center justify-between","children":[["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-7 w-28","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-16","role":"status","aria-label":"로딩 중"}]]}],["$","div",null,{"className":"grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4","children":[["$","div","0",{"className":"flex flex-col gap-2","children":[["$","div",null,{"className":"animate-pulse bg-muted aspect-square w-full rounded-lg","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-3 w-16","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-full","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-20","role":"status","aria-label":"로딩 중"}]]}],["$","div","1",{"className":"flex flex-col gap-2","children":[["$","div",null,{"className":"animate-pulse bg-muted aspect-square w-full rounded-lg","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-3 w-16","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-full","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-20","role":"status","aria-label":"로딩 중"}]]}],["$","div","2",{"className":"flex flex-col gap-2","children":[["$","div",null,{"className":"animate-pulse bg-muted aspect-square w-full rounded-lg","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-3 w-16","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-full","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-20","role":"status","aria-label":"로딩 중"}]]}],["$","div","3",{"className":"flex flex-col gap-2","children":[["$","div",null,{"className":"animate-pulse bg-muted aspect-square w-full rounded-lg","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-3 w-16","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-full","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-20","role":"status","aria-label":"로딩 중"}]]}],["$","div","4",{"className":"flex flex-col gap-2","children":[["$","div",null,{"className":"animate-pulse bg-muted aspect-square w-full rounded-lg","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-3 w-16","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-full","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-20","role":"status","aria-label":"로딩 중"}]]}],["$","div","5",{"className":"flex flex-col gap-2","children":[["$","div",null,{"className":"animate-pulse bg-muted aspect-square w-full rounded-lg","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-3 w-16","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-full","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-20","role":"status","aria-label":"로딩 중"}]]}],["$","div","6",{"className":"flex flex-col gap-2","children":[["$","div",null,{"className":"animate-pulse bg-muted aspect-square w-full rounded-lg","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-3 w-16","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-full","role":"status","aria-label":"로딩 중"}],["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-20","role":"status","aria-label":"로딩 중"}]]}],["$","div","7",{"className":"flex flex-col gap-2","children":[["$","div",null,{"className":"animate-pulse bg-muted aspect-square w-full rounded-lg","role":"status","aria-label":"로딩 중"}],"$L23","$L24","$L25"]}]]}]]}]
 14:["$","$1a","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/1jwzh9bjzzcky.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/chunks/0x9t66kbq980l.css","precedence":"next"}]],["$","div",null,{"className":"solune-shop-page","children":[["$","div",null,{"className":"solune-shop-wrapper","children":["$","div",null,{"id":"container","className":"solune-shop-container","children":["$","main",null,{"id":"main-content","className":"shop-content","children":["$","$L26",null,{"parallelRouterKey":"children","error":"$28","errorStyles":[],"errorScripts":[["$","script","script-0",{"src":"/_next/static/chunks/2pjj_m6qowjgu.js","async":true}]],"template":["$","$L29",null,{}]}]}]}]}],["$","$L2a",null,{}]]}]]}]
-18:["$","$1a","c",{"children":[["$","div",null,{"className":"shop-home-page","children":[["$","$L2e",null,{"banners":[]}],["$","$L30",null,{"categories":[]}],["$","div",null,{"className":"site-container px-0 pb-8","children":[["$","$L31",null,{}],["$","$L33",null,{}],["$","$L34",null,{}],["$","$L35",null,{}],["$","$L36",null,{}]]}],["$","$L37",null,{"popups":[]}]]}],[["$","script","script-0",{"src":"/_next/static/chunks/178egyyda86xn.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/1iwkov7d8dpqt.js","async":true}],["$","script","script-2",{"src":"/_next/static/chunks/08vm6p5eqagdz.js","async":true}]],["$","$L38",null,{"children":["$","$1f",null,{"name":"Next.MetadataOutlet","children":"$@39"}]}]]}]
+18:["$","$1a","c",{"children":[["$","div",null,{"className":"shop-home-page","children":[["$","$L2e",null,{"banners":[]}],["$","$L30",null,{"categories":[]}],["$","div",null,{"className":"site-container px-0 pb-8","children":[["$","$L31",null,{}],["$","$L33",null,{}],["$","$L34",null,{}],["$","$L35",null,{}],["$","$L36",null,{}]]}],["$","$L37",null,{"popups":[]}]]}],[["$","script","script-0",{"src":"/_next/static/chunks/446q5inrq3jld.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/1iwkov7d8dpqt.js","async":true}],["$","script","script-2",{"src":"/_next/static/chunks/2k82lv03lgb3y.js","async":true}]],["$","$L38",null,{"children":["$","$1f",null,{"name":"Next.MetadataOutlet","children":"$@39"}]}]]}]
 22:true
 23:["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-3 w-16","role":"status","aria-label":"로딩 중"}]
 24:["$","div",null,{"className":"animate-pulse rounded-md bg-muted h-4 w-full","role":"status","aria-label":"로딩 중"}]
