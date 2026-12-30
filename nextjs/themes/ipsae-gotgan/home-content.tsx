@@ -135,8 +135,8 @@ function PhotoWall({ name, table, posts, rewriteMode }: { name: string; table: s
   return (
     <section className="gt-photos" aria-labelledby="gt-photos">
       <div className="gt-wrap">
-        <header className="gt-section__head"><h2 id="gt-photos">{name}</h2><GoLink href={boardListHref(table)}>사진 모두 보기</GoLink></header>
-        <ul className="gt-gallery">
+        <header className="gt-section__head gt-reveal"><h2 id="gt-photos">{name}</h2><GoLink href={boardListHref(table)}>사진 모두 보기</GoLink></header>
+        <ul className="gt-gallery gt-reveal-group">
           {posts.map((post, index) => {
             const isBig = hasBigPhoto && index === 0;
             return (
@@ -198,11 +198,11 @@ function ShopBridge({ goods }: { goods: ShopProduct[] }) {
   return (
     <section className="gt-bridge" aria-labelledby="gt-bridge">
       <div className="gt-wrap gt-bridge__in">
-        <div className="gt-bridge__text">
+        <div className="gt-bridge__text gt-reveal">
           <h2 id="gt-bridge">이야기에 나온 물건은 가게에 있어요</h2>
           <Link className="gt-btn gt-btn--fill" href="/shop">가게 구경하러 가기<ChevronRight className="gt-icon" aria-hidden="true" /></Link>
         </div>
-        <ul className="gt-bridge__goods">
+        <ul className="gt-bridge__goods gt-reveal-group">
           {goods.map((product) => (
             <li key={product.it_id}>
               <Link href={g5ShortHref(`/shop/products/${encodeURIComponent(product.it_id)}`)}>
@@ -226,13 +226,13 @@ function plainText(html: string): string {
 function Faq({ faqs }: { faqs: FaqItem[] }) {
   return (
     <section className="gt-wrap gt-faq" aria-labelledby="gt-faq">
-      <div>
+      <div className="gt-reveal">
         <h2 id="gt-faq">자주 묻는 질문</h2>
         <p>여기에 없는 이야기는 편하게 물어봐 주세요.</p>
         <GoLink href="/mypage/qas">1:1 문의하기</GoLink>
         <GoLink href="/faq">질문 모두 보기</GoLink>
       </div>
-      <div className="gt-faq__list">
+      <div className="gt-faq__list gt-reveal">
         {faqs.map((faq, index) => (
           <details key={faq.fa_id} open={index === 0}>
             <summary>{plainText(faq.fa_subject)}</summary>
@@ -290,7 +290,7 @@ export function HomeContent({ config, initialData }: { config: G5ThemeConfig; in
       {community?.gallery && photos.length > 0 ? (
         <PhotoWall name={community.gallery.board.bo_subject} table={community.gallery.board.bo_table} posts={photos} rewriteMode={rewriteMode} />
       ) : null}
-      <div className="gt-wrap gt-panels">
+      <div className="gt-wrap gt-panels gt-reveal-group">
         {panels.map((panel) => <BoardPanel key={panel.board.bo_table} {...panel} rewriteMode={rewriteMode} />)}
         <div className="gt-panels__side">
           {community?.poll ? <PollBox initialPoll={community.poll} /> : null}

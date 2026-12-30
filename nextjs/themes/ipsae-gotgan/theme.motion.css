@@ -1,0 +1,30 @@
+/*
+ * 스크롤 등장. 원본 PHP 테마의 css/gt.motion.css 를 옮겼다. 켜고 끄는 것은 scroll-reveal.ts 가 맡는다.
+ *   gt-reveal        이 요소가 화면에 들어올 때마다(내릴 때도 올릴 때도) 아래에서 떠오른다
+ *   gt-reveal-group  이 요소의 자식들이 저마다 떠오른다. 함께 들어온 자식은 차례로 나온다
+ * 가게 첫 화면은 앱이 그려 클래스를 달 수 없으므로 앱의 이름으로 잡는다.
+ * 전환이 아니라 애니메이션으로 한다. 끝나면 요소에 아무것도 남지 않아 다른 전환과 부딪히지 않는다.
+ */
+
+/* 이동 거리는 40px 까지다. scroll-reveal.ts 의 BOTTOM_INSET 보다 크면 막 들어온 요소가 화면 밖으로 밀려나 깜빡인다 */
+@keyframes gt-reveal-in {
+  from { opacity: 0; transform: translateY(1.5rem); }
+}
+
+@media not print {
+  html[data-reveal-ready] :is(.gt-reveal, .gt-reveal-group > *, .shop-home-page > .ondam-catrow, .shop-home-page > .site-container > * > *) {
+    /* 자리는 옮기지 않는다. 재는 위치가 숨길 때와 띄울 때 달라지면 화면 끝에서 켜졌다 꺼졌다 한다. 초점이 든 요소는 늘 보인다 */
+    &:not([data-revealed], :focus-within) { opacity: 0; }
+
+    /* 처음부터 보이던 요소(instant)는 움직이지 않는다 */
+    &[data-revealed]:not([data-revealed="instant"]) {
+      animation: gt-reveal-in 700ms var(--gt-ease) calc(var(--gt-reveal-step, 0) * 80ms) backwards;
+    }
+    &[data-revealed="1"] { --gt-reveal-step: 1; }
+    &[data-revealed="2"] { --gt-reveal-step: 2; }
+    &[data-revealed="3"] { --gt-reveal-step: 3; }
+    &[data-revealed="4"] { --gt-reveal-step: 4; }
+    &[data-revealed="5"] { --gt-reveal-step: 5; }
+    &[data-revealed="6"] { --gt-reveal-step: 6; }
+  }
+}
