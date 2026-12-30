@@ -23,6 +23,11 @@ const COMPANY_FIELDS = [
 
 const SHOW_UP_AFTER_PX = 900;
 
+function scrollToTop() {
+  const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: 0, behavior: isReduced ? "auto" : "smooth" });
+}
+
 function BackToTopButton() {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -32,7 +37,7 @@ function BackToTopButton() {
     return () => window.removeEventListener("scroll", update);
   }, []);
   return (
-    <button type="button" className="gt-up" hidden={!visible} onClick={() => window.scrollTo({ top: 0 })}>
+    <button type="button" className="gt-up" hidden={!visible} onClick={scrollToTop}>
       <ArrowUp className="gt-icon" aria-hidden="true" /><span className="gt-sr">맨 위로</span>
     </button>
   );

@@ -115,6 +115,40 @@ test.describe("잎새곳간 화면", () => {
     await expect(page.locator(".gt-header .solune-shop-cart-trigger")).toBeVisible();
   });
 
+  test("구역은 내릴 때도 올릴 때도 화면에 들어오면 떠오른다", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.addInitScript(() => {
+      document.addEventListener("animationstart", ({ animationName, target }) => {
+        if (animationName !== "gt-reveal-in" || !(target instanceof HTMLElement)) return;
+        target.dataset.plays = String(Number(target.dataset.plays ?? 0) + 1);
+      }, true);
+    });
+    await page.goto("/shop");
+    await page.locator(".gt-side").getByRole("link", { name: "모임" }).click();
+    const faq = page.locator(".gt-faq__list");
+    await expect(faq).toHaveCSS("opacity", "0");
+
+    await faq.scrollIntoViewIfNeeded();
+    await expect(faq).toHaveAttribute("data-plays", "1");
+    await expect(faq).toHaveCSS("opacity", "1");
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(faq).toHaveCSS("opacity", "0");
+    await faq.scrollIntoViewIfNeeded();
+    await expect(faq).toHaveAttribute("data-plays", "2");
+
+    const photos = page.locator(".gt-photos .gt-section__head");
+    await expect(photos).toHaveCSS("opacity", "0");
+    await photos.scrollIntoViewIfNeeded();
+    await expect(photos).toHaveCSS("opacity", "1");
+  });
+
+  test("움직임을 줄인 사람에게는 처음부터 다 보인다", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.locator(".gt-faq__list")).toHaveCSS("opacity", "1");
+    await expect(page.locator("html")).not.toHaveAttribute("data-reveal-ready");
+  });
+
   test("꼬리는 가게에서도 하나만 보인다", async ({ page }) => {
     await page.goto("/shop");
     await expect(page.locator("footer:visible")).toHaveCount(1);
