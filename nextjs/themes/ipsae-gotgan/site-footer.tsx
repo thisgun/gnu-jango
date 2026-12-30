@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { G5Link as Link } from "@/components/ui/g5-link";
+import { useCurrentYear } from "@/hooks/useCurrentYear";
 import { contentHref } from "@/lib/content-links";
 import type { PublicSettings } from "@/lib/schemas";
 import type { G5ThemeConfig } from "@/lib/theme-types";
@@ -41,9 +42,7 @@ export function SiteFooter({ config, isShop }: { config: G5ThemeConfig; isShop: 
   const settings = usePublicSettings();
   const noticeHref = noticeBoardHref(useNavigationBoards());
   const name = config.site.logoText || settings?.cf_title?.trim() || config.site.name;
-  // 정적 번들에 만든 해를 굽지 않는다. 해가 바뀌면 서버 HTML 과 브라우저의 글자가 어긋난다.
-  const [year, setYear] = useState<number | null>(null);
-  useEffect(() => setYear(new Date().getFullYear()), []);
+  const year = useCurrentYear();
 
   const company = COMPANY_FIELDS
     .map(([label, key]) => ({ label, value: settings?.[key]?.trim() ?? "" }))
