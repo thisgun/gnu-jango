@@ -1,6 +1,17 @@
 {
   "version": 2,
-  "generation": 1,
+  "generation": 2,
   "keepBuilds": 2,
-  "files": []
+  "files": [
+    {
+      "path": "_next/static/chunks/2w1wnmmmjgk0l.js",
+      "sha256": "0d45a596f475d1965890db64edae38633476e6649576f7901d0f573b1497410b",
+      "retiredAt": 2
+    },
+    {
+      "path": "_next/static/chunks/3ely6azlzw9-c.js",
+      "sha256": "b8a8e3d8c664a9ce571009b45ea482cf202c0b5ba98eb59e2e043d2e34de420f",
+      "retiredAt": 2
+    }
+  ]
 }
