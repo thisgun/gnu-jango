@@ -174,7 +174,7 @@ export default function MyPageDashboard() {
       title: "스크랩",
       count: counts.scraps,
       icon: Bookmark,
-      color: "text-cyan-600",
+      color: "text-primary",
     },
     {
       href: "/mypage/posts",
@@ -188,7 +188,7 @@ export default function MyPageDashboard() {
       title: "내 댓글",
       count: counts.comments,
       icon: MessageSquare,
-      color: "text-purple-600",
+      color: "text-primary",
     },
     {
       href: "/mypage/addresses",
