@@ -168,6 +168,18 @@ test.describe("잎새곳간 화면", () => {
     expect(await page.evaluate(() => document.getAnimations().filter(({ id }) => id === "gt-reveal-in").length)).toBe(0);
   });
 
+  test("후기의 앞뒤 단추는 양옆에 떨어져 있다", async ({ page }) => {
+    await page.goto("/shop");
+    const box = async (name: string) => {
+      const found = await page.getByRole("button", { name }).boundingBox();
+      if (!found) throw new Error(`${name} 단추가 없다`);
+      return found;
+    };
+    const [previous, next] = [await box("이전 후기"), await box("다음 후기")];
+    expect(next.x).toBeGreaterThan(previous.x + previous.width);
+    expect(next.y).toBeCloseTo(previous.y, 0);
+  });
+
   test("꼬리는 가게에서도 하나만 보인다", async ({ page }) => {
     await page.goto("/shop");
     await expect(page.locator("footer:visible")).toHaveCount(1);

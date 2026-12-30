@@ -161,3 +161,22 @@ test('the shop menu stays readable over the brightest and darkest banners', asyn
     }
   }
 });
+
+test('the banner arrows never cover the banner copy or controls', async ({ page }) => {
+  for (const width of [640, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/shop');
+    await expect(page.locator('#main_bn .solune-banner-nav')).toHaveCount(2);
+    await expect(page.locator('#main_bn .swiper-slide-active .solune-banner-cta')).toBeVisible();
+    const covered = await page.evaluate(() => {
+      const arrows = [...document.querySelectorAll('#main_bn .solune-banner-nav')];
+      const others = [...document.querySelectorAll('#main_bn .solune-banner-caption-inner > *, #main_bn .solune-banner-foot > *')];
+      return arrows.flatMap((arrow, index) => [...others, ...arrows.slice(index + 1)].filter((other) => {
+        const a = arrow.getBoundingClientRect();
+        const b = other.getBoundingClientRect();
+        return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      }).map((other) => other.className));
+    });
+    expect(covered, `${width}px`).toEqual([]);
+  }
+});

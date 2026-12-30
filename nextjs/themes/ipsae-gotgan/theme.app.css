@@ -155,11 +155,4 @@ html body[data-g5-theme-source="ipsae-gotgan"] .solune-shop-page :is(.solune-sho
 @media (min-width: 640px) {
   html body[data-g5-theme-source="ipsae-gotgan"] .solune-shop-page :is(.solune-shop-shell, .solune-shop-container) { padding-inline: 2rem; }
 }
-/* 배너의 좌우 단추는 가운데 높이에 두면 배너의 글과 단추를 가린다. 쪽수 위에 나란히 놓는다 */
-html body[data-g5-theme-source="ipsae-gotgan"] .solune-shop-page .solune-banner-nav {
-  --edge: max(1rem, calc(50% - min(100% - 4rem, var(--gt-wide)) / 2));
-  inset: auto var(--edge) 4.75rem auto;
-  transform: none;
-}
-html body[data-g5-theme-source="ipsae-gotgan"] .solune-shop-page .solune-banner-prev { right: calc(var(--edge) + 3.25rem); }
-html body[data-g5-theme-source="ipsae-gotgan"] .solune-shop-page :is(.solune-banner-caption-inner, .solune-banner-foot) { width: min(100% - var(--solune-banner-gutter) * 2, var(--gt-wide)); }
+html body[data-g5-theme-source="ipsae-gotgan"] .solune-shop-page .solune-shop-banner { --solune-banner-column: var(--gt-wide); }
