@@ -9,6 +9,7 @@ import { PluginSlot } from "@/components/plugins/PluginSlot";
 import { G5Link as Link } from "@/components/ui/g5-link";
 import type { ShopProduct } from "@/lib/api";
 import { boardListHref, boardPostHref } from "@/lib/board-url";
+import { htmlToPlainText } from "@/lib/client-metadata";
 import { g5ShortHref } from "@/lib/g5-short-url";
 import { sanitizeCommerceHtml } from "@/lib/sanitize";
 import { formatProductPrice } from "@/lib/shop-product-state";
@@ -219,10 +220,6 @@ function ShopBridge({ goods }: { goods: ShopProduct[] }) {
   );
 }
 
-function plainText(html: string): string {
-  return html.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
-}
-
 function Faq({ faqs }: { faqs: FaqItem[] }) {
   return (
     <section className="gt-wrap gt-faq" aria-labelledby="gt-faq">
@@ -235,7 +232,7 @@ function Faq({ faqs }: { faqs: FaqItem[] }) {
       <div className="gt-faq__list gt-reveal">
         {faqs.map((faq, index) => (
           <details key={faq.fa_id} open={index === 0}>
-            <summary>{plainText(faq.fa_subject)}</summary>
+            <summary>{htmlToPlainText(faq.fa_subject)}</summary>
             <div dangerouslySetInnerHTML={{ __html: sanitizeCommerceHtml(faq.fa_content) }} />
           </details>
         ))}

@@ -8,9 +8,7 @@
  * 달면 어긋난 것으로 보고 오류를 낸다. 스크립트가 돌지 않으면 아무것도 숨지 않는다.
  */
 
-// 뒤의 둘은 앱이 그려 클래스를 달 수 없는 가게 첫 화면의 분류 줄과 구역이다.
-const TARGETS =
-  ".gt-reveal, .gt-reveal-group > *, .shop-home-page > .ondam-catrow, .shop-home-page > .site-container > * > *";
+const TARGETS = ".gt-reveal, .gt-reveal-group > *";
 export const REVEAL_ANIMATION_ID = "gt-reveal-in";
 const DURATION_MS = 700;
 const STEP_MS = 80;

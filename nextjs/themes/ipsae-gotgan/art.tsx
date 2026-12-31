@@ -1,5 +1,12 @@
 /* 원본 PHP 테마의 inc/art.svg.php, inc/art.window.php 에서 옮긴 장식 그림. 색은 theme.leaf.css 의 --gt-art-* 를 따른다. */
 
+import { Sprout } from "lucide-react";
+
+/** 사진을 올리지 않은 상품의 자리. 빈 상자는 불러오지 못한 것처럼 보인다. */
+export function NoPhoto() {
+  return <span className="gt-nophoto"><Sprout aria-hidden="true" /></span>;
+}
+
 export function LogoMark() {
   return (
     <svg className="gt-mark" viewBox="0 0 28 28" aria-hidden="true">
@@ -69,5 +76,23 @@ export function WindowArt() {
         <use href="#gt-p-rosette" x="318" y="342" width="130" height="130" />
       </svg>
     </>
+  );
+}
+
+/** 흙 양 재기의 화분. 크기는 부모의 --gt-pot-w, --gt-pot-h 를 따른다. */
+export function PotArt() {
+  return (
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <g className="gt-pot">
+        <path className="gt-o-a" d="M52 66L64 170Q66 184 100 184T136 170L148 66Z" />
+        <path className="gt-o-sh" d="M112 70H148L136 170Q134 183 112 184Z" />
+        <path className="gt-o-sh" d="M50 70Q56 88 100 88T150 70L149 80Q140 98 100 98T51 80Z" />
+        <path className="gt-o-a" d="M38 44V66Q38 84 100 84T162 66V44Z" />
+        <ellipse className="gt-o-a" cx="100" cy="44" rx="62" ry="14" />
+        <ellipse className="gt-o-hl" cx="100" cy="44" rx="62" ry="14" />
+        <ellipse className="gt-o-a" cx="100" cy="46" rx="52" ry="10" />
+        <ellipse className="gt-o-sh" cx="100" cy="46" rx="52" ry="10" />
+      </g>
+    </svg>
   );
 }

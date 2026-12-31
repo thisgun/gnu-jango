@@ -210,7 +210,7 @@ def _shop_data(request):
         "catalogPreview": catalog_preview,
         "reviews": _data(reviews_response, request, params={"per_page": 12}, fallback=[]),
         "noticeBoard": notice,
-        "noticePosts": _data(v1_board.board_posts_response, request, params={"per_page": 3}, bo_table=notice["bo_table"], fallback=[])[:3] if notice else [],
+        "noticePosts": _data(v1_board.board_posts_response, request, params={"per_page": 4}, bo_table=notice["bo_table"], fallback=[])[:4] if notice else [],
     }
 
 
@@ -234,5 +234,16 @@ def community_home_view(request):
 @authentication_classes([SessionJWTAuthentication, BasicAuthentication])
 def shop_home_view(request):
     response = api_response(data=_shared_data(request, "shop", _shop_data))
+    response["Cache-Control"] = "no-store, private"
+    return response
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+@authentication_classes([SessionJWTAuthentication, BasicAuthentication])
+def shop_home_shelves_view(request):
+    from .shop_home_shelves import shop_shelves_data
+
+    response = api_response(data=_shared_data(request, "shop-shelves", shop_shelves_data))
     response["Cache-Control"] = "no-store, private"
     return response

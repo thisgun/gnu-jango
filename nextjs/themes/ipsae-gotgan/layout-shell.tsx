@@ -10,13 +10,14 @@ import { SiteHeader } from "./site-header";
 
 export function IpsaeLayoutShell({ config, menus = [], children }: G5ThemeLayoutShellProps) {
   const pathname = usePathname() || "/";
+  const isShopHome = pathname === "/shop" || pathname === "/shop/";
   const isShop = pathname === "/shop" || pathname.startsWith("/shop/");
 
   useEffect(startScrollReveal, []);
 
   return (
     <div className="gt-shell">
-      <SiteHeader config={config} menus={menus} isShop={isShop} overWall={pathname === "/"} />
+      <SiteHeader config={config} menus={menus} isShop={isShop} over={pathname === "/" ? "wall" : isShopHome ? "photo" : null} />
       <div id="wrapper" className="solune-wrapper gt-body">
         <CommunityInnerShell>{children}</CommunityInnerShell>
       </div>

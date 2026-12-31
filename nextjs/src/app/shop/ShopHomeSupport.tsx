@@ -9,6 +9,8 @@ import type { Board, WritePost } from "@/lib/types";
 import { formatListDate, truncate } from "@/lib/utils";
 import { getShopHomeData } from "@/services/shop-home";
 
+const MAX_NOTICE_POSTS = 3;
+
 type LoadState = "loading" | "ready" | "error";
 
 export function ShopHomeSupport() {
@@ -34,7 +36,7 @@ export function ShopHomeSupport() {
         if (!active) return;
         setSettings(home.settings);
         setNoticeBoard(home.noticeBoard);
-        setNoticePosts(home.noticePosts);
+        setNoticePosts(home.noticePosts.slice(0, MAX_NOTICE_POSTS));
         setNoticeState("ready");
         setSettingsState("ready");
       } catch {

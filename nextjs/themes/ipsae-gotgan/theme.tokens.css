@@ -124,7 +124,8 @@
   --gt-shadow-float: 0 18px 40px -20px rgb(0 0 0 / 0.8);
 }
 
-/* 가게는 모서리를 거의 세운다. 켜진 「가게」 단추는 흙색이다 */
+/* 가게는 흰 바탕이다. 상품 사진의 색이 바탕에 물들지 않는다. 어두운 화면은 모임과 같다 */
+:root:not([data-theme="gnu-dark"]):has(.solune-shop-page) { --gt-surface: #ffffff; --gt-surface-2: #f4f7f2; --gt-surface-3: #e6ede1; --gt-footer: #f4f7f2; }
 
 /* 가게는 모서리를 거의 세운다. 켜진 「가게」 단추는 흙색이다 */
 :root:has(.solune-shop-page) { --gt-radius: 4px; --gt-radius-s: 4px; --gt-radius-l: 4px; --gt-radius-pill: 4px; --gt-side: #a23f18; --gt-on-side: #f5f7f2; }
