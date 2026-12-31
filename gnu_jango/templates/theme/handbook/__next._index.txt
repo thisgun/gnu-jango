@@ -25,7 +25,7 @@ f:I[90126,["$1","$2","$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d"],"$e
 28:I[99848,["$1","$2","$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d"],"AuthProvider"]
 29:"ThemeSlotsProvider"
 2a:I[46776,["$1","$2","$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d"],"$29"]
-2b:"/_next/static/chunks/0s1yujiildaf_.js"
+2b:"/_next/static/chunks/3ks6tas20xfhc.js"
 2c:"/_next/static/chunks/1oh-5lvgelp8b.js"
 2d:"HandbookBoardViewHeader"
 2e:I[21422,["$1","$2","$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d","$2b","$2c"],"$2d"]
