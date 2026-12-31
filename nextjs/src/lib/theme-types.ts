@@ -74,4 +74,6 @@ export type G5ThemeComponentSlots = G5ThemeClientSlots & {
   LayoutShell?: ComponentType<G5ThemeLayoutShellProps>;
   /** 첫 화면(/). 비동기 서버 컴포넌트여도 된다. */
   HomePage?: ComponentType<G5ThemeComponentProps>;
+  /** 쇼핑몰 첫 화면(/shop). 비동기 서버 컴포넌트여도 된다. 팝업은 앱이 그린다. */
+  ShopHomePage?: ComponentType<G5ThemeComponentProps>;
 };

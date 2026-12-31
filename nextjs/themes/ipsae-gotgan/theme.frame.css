@@ -36,12 +36,13 @@ html { scroll-padding-top: calc(var(--gt-header-h) + 16px); -webkit-text-size-ad
 @media (max-width: 1023px) { .gt-header .gt-mode--bar { display: none; } } /* 뒤에 오는 .gt-header__btn 의 display 를 이긴다 */
 
 /* 머리 */
-.gt-header { position: sticky; top: 0; z-index: 100; height: var(--gt-header-h); background: color-mix(in srgb, var(--gt-surface) 96%, transparent); color: var(--gt-ink); border-bottom: 1px solid var(--gt-line); transition: background-color 240ms, border-color 240ms, box-shadow 240ms; }
+.gt-header { position: sticky; top: 0; z-index: 45; height: var(--gt-header-h); background: color-mix(in srgb, var(--gt-surface) 96%, transparent); color: var(--gt-ink); border-bottom: 1px solid var(--gt-line); transition: background-color 240ms, border-color 240ms, box-shadow 240ms; }
 .gt-header.is-stuck { box-shadow: 0 10px 30px -22px color-mix(in srgb, var(--gt-ink) 50%, transparent); }
 .gt-header a, .gt-header button { color: inherit; }
-.gt-header--over { margin-bottom: calc(var(--gt-header-h) * -1); }
+/* 글까지 그려 넣은 배너(is-plain)는 가리면 읽을 수 없어 얹지 않는다 */
+:is(.gt-header--wall, .gt-shell:has(.gt-hero:not(.is-plain)) > .gt-header--photo) { margin-bottom: calc(var(--gt-header-h) * -1); }
 /* 큰 그림 위: 스크롤 전이고 아무것도 펼치지 않았을 때만 투명하다. 글자색은 배너의 글자색을 따른다 */
-.gt-header--over:not(.is-stuck):not(:has(.gt-nav__item.is-open)) { background: transparent; border-color: transparent; color: var(--gt-hero-ink); }
+:is(.gt-header--wall, .gt-shell:has(.gt-hero:not(.is-plain)) > .gt-header--photo):not(.is-stuck):not(:has(.gt-nav__item.is-open)) { background: transparent; border-color: transparent; color: var(--gt-hero-ink); }
 .gt-header__in { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; height: var(--gt-header-bar); max-width: calc(var(--gt-wide) + var(--gt-gutter) * 2); margin: 0 auto; padding: 0 var(--gt-gutter); }
 .gt-header__btn { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; background: none; border: 0; border-radius: 50%; cursor: pointer; }
 .gt-header__menu { margin-left: -10px; }
@@ -55,7 +56,7 @@ html { scroll-padding-top: calc(var(--gt-header-h) + 16px); -webkit-text-size-ad
 .gt-nav { display: none; }
 
 .gt-drawer__quick a.is-sale, .gt-nav__item.is-sale > a { color: var(--gt-sale); }
-.gt-header--over:not(.is-stuck):not(:has(.gt-nav__item.is-open)) .gt-nav__item.is-sale > a { color: var(--gt-hero-sale); }
+:is(.gt-header--wall, .gt-shell:has(.gt-hero:not(.is-plain)) > .gt-header--photo):not(.is-stuck):not(:has(.gt-nav__item.is-open)) .gt-nav__item.is-sale > a { color: var(--gt-hero-sale); }
 @media (max-width: 1023px) { .gt-header__in { grid-template-columns: 1fr auto 1fr; } .gt-header__menu { justify-self: start; } }
 
 /* 펼침 메뉴 */
@@ -137,7 +138,7 @@ html { scroll-padding-top: calc(var(--gt-header-h) + 16px); -webkit-text-size-ad
 .gt-footer__company dt { flex: none; }
 .gt-footer__company dd { color: var(--gt-footer-ink); overflow-wrap: anywhere; }
 .gt-footer__copy { margin-top: 16px; font-size: 13px; }
-.gt-up { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: 24px; z-index: 90; display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--gt-line); border-radius: 50%; background: var(--gt-surface); color: var(--gt-ink); }
+.gt-up { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: 24px; z-index: 44; display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--gt-line); border-radius: 50%; background: var(--gt-surface); color: var(--gt-ink); }
 .gt-up[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .gt-drawer[open] { animation: none; }
@@ -200,7 +201,7 @@ html { scroll-padding-top: calc(var(--gt-header-h) + 16px); -webkit-text-size-ad
 .gt-band__notice > * { display: block; overflow: hidden; line-height: 38px; text-overflow: ellipsis; white-space: nowrap; }
 /* 머리: 로고 옆의 「모임/가게」, 펼침 판, 글쓰기 */
 .gt-header { background: var(--gt-header-bg); }
-.gt-header { --gt-hero-ink: var(--gt-ink); } /* 창가는 사진이 아니라 테마의 색이라 글자색도 화면을 따라 바뀐다 */
+.gt-header--wall { --gt-hero-ink: var(--gt-ink); } /* 창가는 사진이 아니라 테마의 색이라 글자색도 화면을 따라 바뀐다 */
 .gt-header__in { display: flex; gap: 8px; }
 .gt-header__tools { margin-left: auto; }
 .gt-mark { flex: none; display: none; width: 28px; height: 28px; margin-right: 6px; }

@@ -4,14 +4,15 @@ import { useEffect, useMemo, useState } from "react";
 import { menuNavLink, type MenuItem } from "@/components/layout/menu";
 import { buildNavigationMenus, type NavigationBoard } from "@/components/layout/navigation-menus";
 import { useRuntimeMenus } from "@/hooks/useRuntimeMenus";
-import type { ShopCategory } from "@/lib/api";
+import type { ShopCategory, ShopPolicy } from "@/lib/api";
 import { boardListHref, boardPostHref } from "@/lib/board-url";
 import { clientNavigationBoards } from "@/lib/config";
 import { g5ShortHref } from "@/lib/g5-short-url";
 import type { PublicSettings } from "@/lib/schemas";
 import { getBoard, getBoardPosts } from "@/services/boards";
 import { getClientPublicSettings } from "@/services/settings";
-import { getShopCategories } from "@/services/shop";
+import { getShopCategories, getShopPolicy } from "@/services/shop";
+import { freeShippingNotice } from "./shop-data";
 
 export type NavItem = {
   key: string;
@@ -158,4 +159,46 @@ export function useLatestNotice(settings: PublicSettings | null): Notice | null 
 
 export function noticeBoardHref(boards: NavigationBoard[] | undefined): string | null {
   return findBoard(boards, NOTICE_BOARD) === "missing" ? null : boardListHref(NOTICE_BOARD);
+}
+
+let policyRequest: Promise<ShopPolicy | null> | null = null;
+
+/** 배송비 설정. 안내 띠와 첫 화면이 함께 쓰므로 한 번만 읽는다. 읽지 못하면 null 이고 다음에 다시 읽는다. */
+export function loadShopPolicy(): Promise<ShopPolicy | null> {
+  policyRequest ??= getShopPolicy().catch(() => null).then((policy) => {
+    if (!policy) policyRequest = null;
+    return policy;
+  });
+  return policyRequest;
+}
+
+/** 가게의 안내 띠에 낼 배송비 혜택. 모임이거나 혜택이 없으면 null. */
+export function useShippingNotice(isShop: boolean): Notice | null {
+  const [subject, setSubject] = useState<string | null>(null);
+  useEffect(() => {
+    if (!isShop) return;
+    let active = true;
+    void loadShopPolicy().then((policy) => {
+      if (active) setSubject(policy ? freeShippingNotice(policy) : null);
+    });
+    return () => { active = false; };
+  }, [isShop]);
+  return isShop && subject ? { subject, href: SHOP_MENUS[0].href } : null;
+}
+
+/** 게시판의 이름. 없는 게시판이면 null. 서버가 준 목록에 없고 목록이 다 온 것도 아니면 물어본다. */
+export function useBoardName(table: string): string | null {
+  const [name, setName] = useState<string | null>(null);
+  useEffect(() => {
+    const boards = clientNavigationBoards();
+    const found = findBoard(boards, table);
+    if (found === "listed") setName(boards?.find((board) => board.bo_table === table)?.bo_subject || table);
+    if (found !== "unknown") return;
+    let active = true;
+    void getBoard(table).then((board) => {
+      if (active) setName(board ? board.bo_subject || table : null);
+    });
+    return () => { active = false; };
+  }, [table]);
+  return name;
 }

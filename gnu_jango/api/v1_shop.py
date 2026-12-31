@@ -426,7 +426,9 @@ def product_coupon_badge_available(product):
 
 def product_payload(product, request=None, *, detail=False):
     category = product.category
-    review_stats = getattr(product, "review_stats", None)
+    review_stats = (
+        product.review_stats if hasattr(product, "review_stats") else product.reviews.aggregate(avg=Avg("is_score"))["avg"]
+    )
     review_count = getattr(product, "review_count", None)
     qa_count = getattr(product, "qa_count", None)
     # Cards and rows show `image_url` (a 400px copy); the detail gallery shows the original `images`.
@@ -510,7 +512,7 @@ def product_payload(product, request=None, *, detail=False):
         "options": product_options,
         "category": category_payload(category) if category else None,
         "review_count": review_count if review_count is not None else product.reviews.count(),
-        "review_avg": round(float(review_stats or product.reviews.aggregate(avg=Avg("is_score"))["avg"] or 0), 1),
+        "review_avg": round(float(review_stats or 0), 1),
         "qa_count": qa_count if qa_count is not None else product.qas.count(),
     }
     if detail:

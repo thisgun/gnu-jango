@@ -31,6 +31,7 @@ urlpatterns = [
     path("status", v1_views.status_view, name="status"),
     path("home", page_bootstrap.community_home_view, name="home"),
     path("shop/home", page_bootstrap.shop_home_view, name="shop-home"),
+    path("shop/home/shelves", page_bootstrap.shop_home_shelves_view, name="shop-home-shelves"),
     path(
         "thumbs/<str:signature>/<int:width>/<str:kind>/<path:path>",
         thumbnails.thumbnail_view,

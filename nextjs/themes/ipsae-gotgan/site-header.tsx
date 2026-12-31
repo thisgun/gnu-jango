@@ -15,7 +15,7 @@ import { DesktopNav } from "./desktop-nav";
 import { LogoMark } from "./art";
 import { MenuDrawer } from "./menu-drawer";
 import { SearchDialog } from "./search-dialog";
-import { useLatestNotice, useNavigation, usePublicSettings } from "./use-site-data";
+import { useLatestNotice, useNavigation, usePublicSettings, useShippingNotice } from "./use-site-data";
 
 const STUCK_AFTER_PX = 8;
 
@@ -61,16 +61,18 @@ function AccountLinks({ isShop }: { isShop: boolean }) {
   );
 }
 
-export function SiteHeader({ config, menus, isShop, overWall }: {
+export function SiteHeader({ config, menus, isShop, over }: {
   config: G5ThemeConfig;
   menus: MenuItem[];
   isShop: boolean;
-  /** 모임 첫 화면: 창가 그림 위에 투명하게 얹혀 있다가 스크롤하면 바탕이 생긴다. */
-  overWall: boolean;
+  /** 첫 화면의 큰 그림 위에 투명하게 얹혀 있다가 스크롤하면 바탕이 생긴다: 모임은 창가(wall), 가게는 배너 사진(photo). */
+  over: "wall" | "photo" | null;
 }) {
   const pathname = usePathname();
   const settings = usePublicSettings();
-  const notice = useLatestNotice(settings);
+  const latestNotice = useLatestNotice(settings);
+  const shippingNotice = useShippingNotice(isShop);
+  const notice = shippingNotice ?? latestNotice;
   const navigation = useNavigation(menus, isShop);
   const stuck = useIsStuck();
   const user = useAuthStore((state) => state.user);
@@ -95,7 +97,7 @@ export function SiteHeader({ config, menus, isShop, overWall }: {
           <AccountLinks isShop={isShop} />
         </div>
       </div>
-      <header className={`gt-header${overWall ? " gt-header--over" : ""}${stuck ? " is-stuck" : ""}`}>
+      <header className={`gt-header${over ? ` gt-header--${over}` : ""}${stuck ? " is-stuck" : ""}`}>
         <div className="gt-header__in">
           <button type="button" className="gt-header__btn gt-header__menu" aria-haspopup="dialog" onClick={() => drawerRef.current?.showModal()}>
             <Menu className="gt-icon" aria-hidden="true" /><span className="gt-sr">전체 메뉴</span>

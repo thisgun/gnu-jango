@@ -103,6 +103,14 @@ html:root[data-theme="gnu-dark"] body[data-g5-theme-source="ipsae-gotgan"] :is(.
   --ring: 133 40% 69%;
 }
 
+/* 가게의 흰 바탕(theme.tokens.css) */
+html:root:not([data-theme="gnu-dark"]):has(.solune-shop-page),
+html:root:not([data-theme="gnu-dark"]) body[data-g5-theme-source="ipsae-gotgan"] :is(.solune-shop-page, .product-quick-add-dialog, .review-photo-dialog) {
+  --background: 0 0% 100%;
+  --secondary: 96 24% 96%;
+  --muted: 96 24% 96%;
+}
+
 /* daisyUI 의 색은 body 와 .solune-shop-page 에서 읽는다 */
 html body[data-g5-theme-source="ipsae-gotgan"],
 html body[data-g5-theme-source="ipsae-gotgan"] :is(.solune-shop-page, .product-quick-add-dialog, .review-photo-dialog),
