@@ -43,15 +43,21 @@ class SentryInitOptionsTests(SimpleTestCase):
     def test_personal_data_stays_off_by_default(self):
         collection = build()["data_collection"]
         self.assertIs(collection["user_info"], False)
-        self.assertEqual(collection["http_bodies"], [])
-        self.assertIs(collection["database_query_data"], False)
-        self.assertEqual(collection["cookies"]["mode"], "denylist")
         self.assertEqual(collection["http_headers"]["request"]["mode"], "denylist")
 
-    def test_sending_personal_data_uses_the_sdk_defaults(self):
+    def test_sending_personal_data_adds_the_user_and_forwarding_headers(self):
         collection = build(send_default_pii=True)["data_collection"]
-        self.assertNotIn("user_info", collection)
-        self.assertNotIn("http_bodies", collection)
+        self.assertIs(collection["user_info"], True)
+        self.assertNotIn("http_headers", collection)
+
+    def test_credentials_are_never_collected(self):
+        # The SDK masks cookies by name and misses g5_refresh; it does not mask passwords in request bodies.
+        for send_default_pii in (False, True):
+            with self.subTest(send_default_pii=send_default_pii):
+                collection = build(send_default_pii=send_default_pii)["data_collection"]
+                self.assertEqual(collection["cookies"], {"mode": "off"})
+                self.assertEqual(collection["http_bodies"], [])
+                self.assertIs(collection["database_query_data"], False)
 
     def test_frame_locals_are_off_unless_enabled_and_then_scrubbed(self):
         self.assertIs(build()["data_collection"]["stack_frame_variables"], False)
@@ -66,5 +72,5 @@ class SentryInitOptionsTests(SimpleTestCase):
         self.assertEqual(options["profile_lifecycle"], "trace")
 
     def test_calls_do_not_share_mutable_state(self):
-        build()["data_collection"]["cookies"]["terms"].append("leak")
-        self.assertNotIn("leak", build()["data_collection"]["cookies"]["terms"])
+        build()["data_collection"]["url_query_params"]["terms"].append("leak")
+        self.assertNotIn("leak", build()["data_collection"]["url_query_params"]["terms"])

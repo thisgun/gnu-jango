@@ -3,14 +3,18 @@
 sentry-sdk 3 removed ``send_default_pii``, ``include_local_variables`` and ``profiles_sample_rate``.
 Their replacement, ``data_collection``, collects *more* by default than ``send_default_pii=False`` did
 (user identity, request bodies, file paths), so the restricted shape below is what keeps the old
-privacy defaults. The environment variables keep their old names and meaning.
+privacy defaults. The environment variables keep their old names.
+
+Cookies, request bodies and database values stay off even with ``SENTRY_SEND_DEFAULT_PII=True``:
+the SDK masks cookies by name and misses ``g5_refresh`` (a login refresh token), and it no longer
+masks passwords inside request bodies.
 """
 
 from copy import deepcopy
 
 _DENY_FORWARDING_TERMS = {"mode": "denylist", "terms": ["forwarded", "-ip", "remote-", "via", "-user"]}
 
-# sentry-sdk 3 migration guide: the configuration that roughly matches send_default_pii=False.
+# Based on the sentry-sdk 3 migration guide's match for send_default_pii=False, with cookies off.
 _WITHOUT_PERSONAL_DATA = {
     "user_info": False,
     "http_bodies": [],
@@ -20,7 +24,7 @@ _WITHOUT_PERSONAL_DATA = {
     "database_query_data": False,
     "queues": False,
     "http_headers": {"request": _DENY_FORWARDING_TERMS},
-    "cookies": _DENY_FORWARDING_TERMS,
+    "cookies": {"mode": "off"},
     "url_query_params": _DENY_FORWARDING_TERMS,
 }
 
@@ -36,7 +40,10 @@ def sentry_init_options(
     send_default_pii: bool,
     include_local_variables: bool,
 ) -> dict:
-    data_collection = {} if send_default_pii else deepcopy(_WITHOUT_PERSONAL_DATA)
+    data_collection = deepcopy(_WITHOUT_PERSONAL_DATA)
+    if send_default_pii:
+        data_collection["user_info"] = True
+        del data_collection["http_headers"]
     data_collection["stack_frame_variables"] = dict(_SCRUBBED_FRAME_LOCALS) if include_local_variables else False
 
     options = {
