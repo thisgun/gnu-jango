@@ -1,0 +1,131 @@
+/* 테마의 색·글꼴·간격. 원본 PHP 테마의 gt.tokens.css 에서 옮겼다. 앱 화면에는 theme.app.css 가 이 값을 잇는다. */
+:root {
+  --gt-font: "Gnu UI", "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+
+  --gt-surface: #f5f7f2;
+  --gt-page: var(--gt-surface); /* 오른쪽 칸이 있는 커뮤니티 화면의 바탕. 다른 색을 주면 상자들이 떠 보인다 */
+  --gt-surface-2: #eaf0e5;
+  --gt-surface-3: #dfe8d9;
+  --gt-raised: #ffffff; /* 바탕에서 떨어져 보일 상자: 입력 칸, 구매 상자, 옵션 창. 바탕에 색이 돌면 그보다 밝은 색을 준다 */
+  --gt-line: #d6dfd1;
+  --gt-line-strong: #5a685f; /* 입력 칸의 테두리. 흰 바탕과 3:1 을 넘어야 칸이 보인다 */
+  --gt-highlight: #f3ebcd; /* 검색에서 찾은 낱말의 바탕 */
+  --gt-ink: #18241c;
+  --gt-ink-2: #44524a;
+  --gt-accent: #2b6541;
+  --gt-accent-strong: color-mix(in srgb, var(--gt-accent) 86%, #000);
+  --gt-on-accent: #ffffff; /* 강조색 바탕 위의 글자 */
+  --gt-brand: #2b6541; /* 올린 단추, 작은 제목, 초점 테두리. 흰 글자와 4.5:1 을 넘게 고른다 */
+  --gt-fill: var(--gt-brand); /* 채운 단추와 켜진 표시. 시안의 단추가 글자색과 다르면 여기서 바꾼다 */
+  --gt-fill-hover: #1e4a2f;
+  --gt-on-fill: #ffffff;
+  --gt-cta: #b1461c; /* 예약, 상담 신청처럼 가장 바라는 행동의 단추(gt.config.php 의 action). 한 가지 일에만 쓴다 */
+  --gt-cta-hover: #8c3513;
+  --gt-on-cta: #ffffff;
+  --gt-sale: #a23f18;
+  --gt-on-sale: #ffffff;
+  --gt-star: #c98a1e;
+
+  --gt-accent-soft: #dcead5;
+
+  /* 이 테마의 색 띠: 모임 첫 화면의 벽, 가게로 이어지는 띠, 켜진 「모임/가게」 단추, 돌보기 상자 */
+  --gt-wall: #dbe7d2;
+  --gt-wall-clay: #f2dccc;
+  --gt-clay-soft: #f7e3d7;
+  --gt-side: var(--gt-brand);
+  --gt-on-side: #ffffff;
+  --gt-care: #2b6541;
+  --gt-on-care: #ffffff;
+  --gt-header-bg: rgb(255 255 255 / 0.96);
+
+  /* 커뮤니티 홈의 「많이 본 글」 상자. 강조색을 깔면 첫눈에 들어오는 상자가 된다 */
+  --gt-lead: var(--gt-raised);
+  --gt-on-lead: var(--gt-ink);
+  --gt-on-lead-2: var(--gt-ink-2);
+  --gt-lead-point: var(--gt-accent); /* 순위 숫자와 댓글 수 */
+
+  /* 맨 위 안내 띠 */
+  --gt-band: #18241c;
+  --gt-on-band: #eef3ea;
+  --gt-on-band-2: #eef3ea;
+
+  /* 큰 배너. 글 뒤에 깔 색은 배너 사진의 벽 색과 비슷해야 이음매가 보이지 않는다.
+     어두운 사진을 쓰면 tint 를 어둡게, ink, point, sale 을 밝게 바꾼다. 배너 위에 투명하게 얹힌 머리의 글자색도 ink 를 따른다 */
+  --gt-hero-tint: #e9e9e2;
+  --gt-hero-ink: var(--gt-ink);
+  --gt-hero-point: #2b6541;
+  --gt-hero-sale: var(--gt-sale); /* 배너 위에 얹힌 메뉴의 「할인상품」 */
+
+  --gt-footer: #ffffff;
+  --gt-footer-ink: #18241c;
+  --gt-footer-ink-2: #44524a;
+
+  --gt-wide: 1280px;
+  --gt-gutter: clamp(16px, 3.4vw, 40px);
+  --gt-header-bar: 68px; /* 로고와 단추가 있는 줄 */
+  --gt-header-h: 68px; /* 안내 띠 아래의 머리 한 줄 */
+  --gt-section: clamp(56px, 6.5vw, 96px);
+  --gt-radius: 10px;
+  --gt-radius-s: 8px;
+  --gt-radius-l: 14px;
+  --gt-radius-pill: 24px;
+
+  --gt-shadow: 0 18px 40px -22px rgb(24 45 30 / 0.45);
+  --gt-shadow-float: 0 18px 40px -22px rgb(24 45 30 / 0.45);
+  --gt-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --gt-fast: 160ms;
+}
+
+/*
+ * 어두운 화면(gt.config.php 의 color_mode). 위에서 색을 바꾸면 여기도 같은 이름을 모두 바꾼다.
+ * 배너의 사진은 그대로이므로 --gt-hero-* 는 밝은 화면의 값을 다시 적는다. 빼면 배너의 글이 밝아져 읽히지 않는다.
+ */
+:root[data-theme="gnu-dark"] {
+  color-scheme: dark;
+  --gt-surface: #0e1613;
+  --gt-surface-2: #1f2d26;
+  --gt-surface-3: #26362e;
+  --gt-raised: #16211c;
+  --gt-line: #2c3c34;
+  --gt-line-strong: #98a69b;
+  --gt-highlight: #4a4220;
+  --gt-ink: #e6ede5;
+  --gt-ink-2: #bac6bb;
+  --gt-accent: #8fcf9d;
+  --gt-accent-strong: color-mix(in srgb, var(--gt-accent) 86%, #fff);
+  --gt-on-accent: #0d1a12;
+  --gt-brand: #8fcf9d;
+  --gt-sale: #f2a783;
+  --gt-on-sale: #241006;
+  --gt-star: #dfae4a;
+  --gt-accent-soft: #21392b;
+  --gt-fill-hover: #b4e2be;
+  --gt-on-fill: #0d1a12;
+  --gt-cta: #f0935f;
+  --gt-cta-hover: #ffb084;
+  --gt-on-cta: #241006;
+  --gt-wall: #14231d;
+  --gt-wall-clay: #2a1c16;
+  --gt-clay-soft: #38251c;
+  --gt-on-side: #0d1a12;
+  --gt-care: #21402f;
+  --gt-on-care: #dfeadd;
+  --gt-header-bg: rgb(18 28 23 / 0.96);
+  --gt-on-band: #b4c0b5;
+  --gt-on-band-2: #b4c0b5;
+  --gt-footer-ink: #e6ede5;
+  --gt-footer-ink-2: #bac6bb;
+  --gt-band: #0a100d;
+  --gt-footer: #16211c;
+  --gt-hero-ink: #18241c;
+  --gt-hero-point: #2b6541;
+  --gt-hero-sale: #a23f18;
+  --gt-shadow: 0 18px 40px -20px rgb(0 0 0 / 0.8);
+  --gt-shadow-float: 0 18px 40px -20px rgb(0 0 0 / 0.8);
+}
+
+/* 가게는 모서리를 거의 세운다. 켜진 「가게」 단추는 흙색이다 */
+
+/* 가게는 모서리를 거의 세운다. 켜진 「가게」 단추는 흙색이다 */
+:root:has(.solune-shop-page) { --gt-radius: 4px; --gt-radius-s: 4px; --gt-radius-l: 4px; --gt-radius-pill: 4px; --gt-side: #a23f18; --gt-on-side: #f5f7f2; }
+:root[data-theme="gnu-dark"]:has(.solune-shop-page) { --gt-side: #f2a783; --gt-on-side: #0e1613; }

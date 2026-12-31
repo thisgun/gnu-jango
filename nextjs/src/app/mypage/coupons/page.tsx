@@ -146,7 +146,7 @@ export default function MyCouponsPage() {
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2">
-            <Ticket className="h-5 w-5 text-purple-600" />
+            <Ticket className="h-5 w-5 text-primary" />
             쿠폰함
           </CardTitle>
           {!loading && coupons.length > 0 && (

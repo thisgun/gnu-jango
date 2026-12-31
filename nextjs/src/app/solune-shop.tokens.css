@@ -80,13 +80,11 @@ body:has(.solune-shop-page) .review-photo-dialog {
 }
 
 /* The reference has no dark shop; it keeps a warm dark twin for the header
-   swap. Keyed the same two ways as the community tokens. */
-:root.dark .solune-shop-page,
-:root[data-solune-theme="dark"] .solune-shop-page,
-:root.dark body:has(.solune-shop-page) .product-quick-add-dialog,
-:root[data-solune-theme="dark"] body:has(.solune-shop-page) .product-quick-add-dialog,
-:root.dark body:has(.solune-shop-page) .review-photo-dialog,
-:root[data-solune-theme="dark"] body:has(.solune-shop-page) .review-photo-dialog {
+   swap. */
+:root[data-theme="gnu-dark"] .solune-shop-page,
+:root[data-theme="gnu-dark"] .g5-default-header:has(.solune-community-header-actions.is-shop),
+:root[data-theme="gnu-dark"] body:has(.solune-shop-page) .product-quick-add-dialog,
+:root[data-theme="gnu-dark"] body:has(.solune-shop-page) .review-photo-dialog {
   --solune-page: #14140f;
   --solune-surface: #1c1c18;
   --solune-surface-soft: #24241f;
@@ -95,7 +93,7 @@ body:has(.solune-shop-page) .review-photo-dialog {
   --solune-text: #f2f2ec;
   --solune-text-soft: #cfcfc7;
   --solune-muted: #9a9a92;
-  --solune-muted-soft: #85857d;
+  --solune-muted-soft: #929289;
   --solune-primary: #7fae9d;
   --solune-primary-hover: #9cc4b5;
   --solune-primary-soft: #24322c;

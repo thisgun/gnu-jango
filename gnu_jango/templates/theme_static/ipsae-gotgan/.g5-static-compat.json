@@ -1,0 +1,32 @@
+{
+  "version": 2,
+  "generation": 11,
+  "keepBuilds": 2,
+  "files": [
+    {
+      "path": "_next/static/chunks/0p5j0ujmrgy8o.js",
+      "sha256": "5bd26d7faac49ed39ca5dc440d4f6f4a362e1ff1b276a23d80d6c87e6177b44e",
+      "retiredAt": 10
+    },
+    {
+      "path": "_next/static/chunks/1t0hx6jnoli5p.js",
+      "sha256": "1f27f7f42051e2487adfe6fc6220e3a756d7a9cb615c4b1b1490577b39e18015",
+      "retiredAt": 11
+    },
+    {
+      "path": "_next/static/chunks/2ba202tywdct4.js",
+      "sha256": "a19a81fbeb6881d52e615ca3bb5709963c2bc350fc5d0483c0ffc32dd47137f8",
+      "retiredAt": 11
+    },
+    {
+      "path": "_next/static/chunks/3c20cto7_oho3.js",
+      "sha256": "247718a2e13628a03a78e440a034e14fabd1d09898c394ffa1b1937b02d6f681",
+      "retiredAt": 11
+    },
+    {
+      "path": "_next/static/chunks/3hltuxfr4wv0u.js",
+      "sha256": "86818b74ec232facf898926d376bfb84781e11f6d8224a39cc4b8ab174a3465b",
+      "retiredAt": 11
+    }
+  ]
+}

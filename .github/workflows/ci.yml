@@ -256,6 +256,12 @@ jobs:
           npm run build:theme:handbook
           node scripts/with-theme.mjs handbook -- npm run build -- --runtime=static
           npm run check:theme-sync:handbook
+      - name: Build and verify the Django ipsae-gotgan theme bundle
+        working-directory: nextjs
+        run: |
+          npm run build:theme:ipsae-gotgan
+          node scripts/with-theme.mjs ipsae-gotgan -- npm run build -- --runtime=static
+          npm run check:theme-sync:ipsae-gotgan
 
   docker:
     # Builds the image the CD workflow publishes (without pushing) and smoke-tests it, so a broken

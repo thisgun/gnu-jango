@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { G5Link as Link } from "@/components/ui/g5-link";
+import { useCurrentYear } from "@/hooks/useCurrentYear";
 import { contentHref } from "@/lib/content-links";
 import { hasShopLogo, ShopLogoPicture, shopLogoSources } from "@/components/layout/ShopLogo";
 import { getClientPublicSettings } from "@/services/settings";
@@ -120,6 +121,7 @@ function CompanyInfo({
  */
 function Footer() {
   const settings = usePublicSettings();
+  const year = useCurrentYear();
   const pathname = usePathname() || "/";
   if (isShopPath(pathname)) return null;
 
@@ -144,7 +146,7 @@ function Footer() {
         <div className="solune-footer-bottom">
           <p>{siteTitle}의 커뮤니티 공간입니다.</p>
           <p>
-            Copyright © {new Date().getFullYear()} <strong>{siteTitle}</strong>. All rights reserved.
+            Copyright © {year} <strong>{siteTitle}</strong>. All rights reserved.
           </p>
         </div>
       </div>
@@ -159,6 +161,7 @@ function Footer() {
  */
 function ShopFooter() {
   const settings = usePublicSettings();
+  const year = useCurrentYear();
   const siteTitle = siteTitleOf(settings);
   const owner = settings?.cf_company_name?.trim() || siteTitle;
   // 쇼핑몰 설정에서 올린 하단 로고(모바일 하단 로고는 폰 폭에서). 없으면 사이트 이름 글자를 그대로 둔다.
@@ -192,7 +195,7 @@ function ShopFooter() {
         </nav>
         <CompanyInfo settings={settings} fields={SHOP_FIELDS} className="solune-shop-footer-company" />
         <p className="solune-shop-footer-copy">
-          Copyright © {new Date().getFullYear()} {owner}. All rights reserved.
+          Copyright © {year} {owner}. All rights reserved.
         </p>
       </div>
     </footer>
