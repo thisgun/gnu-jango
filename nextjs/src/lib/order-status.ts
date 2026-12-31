@@ -47,7 +47,8 @@ export const ORDER_STATUS_BADGE_CLASS: Record<OrderStatusTone, string> = {
   warning: "bg-amber-100 text-amber-700",
   info: "bg-blue-100 text-blue-700",
   neutral: "bg-gray-100 text-gray-700",
-  primary: "bg-indigo-100 text-indigo-700",
+  // 테마의 대표색이 초록이어도 연두색 「배송완료」와 구분되도록 채워서 쓴다.
+  primary: "bg-primary text-primary-content",
   success: "bg-green-100 text-green-700",
   error: "bg-red-100 text-red-700",
 };
