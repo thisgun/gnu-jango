@@ -2910,6 +2910,25 @@
                 }
             }
         },
+        "/api/v1/shop/home/shelves": {
+            "get": {
+                "operationId": "v1_shop_home_shelves_retrieve",
+                "tags": [
+                    "v1"
+                ],
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
         "/api/v1/shop/naverpay": {
             "get": {
                 "operationId": "v1_shop_naverpay_retrieve",
